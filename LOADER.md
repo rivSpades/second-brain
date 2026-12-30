@@ -44,3 +44,10 @@ Ignora completamente o resto deste ficheiro. Não leias nada em `~/brain` durant
    manualmente, e é o sítio para troubleshooting se o hook falhar (VPN em baixo,
    etc.). **No Cursor isto não se aplica ao consumo:** o Cursor consome via
    fetch (§2), não via esse cache.
+10. **Adaptar um LLM a um domínio (qualquer LLM):** se a tarefa for pôr um LLM a
+    responder com conhecimento, estilo ou regras de uma empresa ou produto
+    (chatbot sobre documentos internos, RAG, fine-tuning, avaliação de
+    respostas), lê `~/brain/context/llm-adaptation.md` **antes** de propor ou
+    implementar. Não se aplica a usar um LLM só como ferramenta de trabalho.
+    Precedência: regras do projecto > `context/llm-adaptation.md`. Para um plano
+    completo: skill `ai_plan`.

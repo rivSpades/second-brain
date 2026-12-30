@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cheatsheet LLMs · Módulo 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+
+:root {
+  /* layout: índice numerado fixo à esquerda, uma coluna de leitura com figuras largas */
+  --bg: #f2f3f6;
+  --surface: #ffffff;
+  --zone: #eaecf2;
+  --ink: #161922;
+  --muted: #586072;
+  --line: #d5d9e2;
+  --line-strong: #878ea0;
+  --acc: #2a46d4;
+  --acc-soft: #e4e8fd;
+  --hot: #c24e16;
+  --hot-soft: #fcebe0;
+  --good: #1b7a4c;
+  --bad: #b3242d;
+  --code-bg: #10131a;
+  --code-ink: #e6e9f0;
+  --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1016; --surface: #151922; --zone: #1b202b; --ink: #e6e9f0; --muted: #9aa2b4;
+    --line: #2a303d; --line-strong: #6c7487; --acc: #8b9dff; --acc-soft: #1d2550;
+    --hot: #ff9b62; --hot-soft: #3a2316; --good: #5fd39a; --bad: #ff7b82;
+    --code-bg: #0a0c11; --code-ink: #e6e9f0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1016; --surface: #151922; --zone: #1b202b; --ink: #e6e9f0; --muted: #9aa2b4;
+  --line: #2a303d; --line-strong: #6c7487; --acc: #8b9dff; --acc-soft: #1d2550;
+  --hot: #ff9b62; --hot-soft: #3a2316; --good: #5fd39a; --bad: #ff7b82;
+  --code-bg: #0a0c11; --code-ink: #e6e9f0; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15.5px/1.6 var(--body); -webkit-font-smoothing: antialiased; }
+a { color: var(--acc); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; border-radius: 4px; }
+
+.layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 44px; max-width: 1260px; margin: 0 auto; padding: 36px 24px 96px; }
+@media (max-width: 920px) { .layout { grid-template-columns: 1fr; gap: 12px; padding: 24px 16px 72px; } }
+
+nav.toc { position: sticky; top: 24px; align-self: start; font-size: 13.5px; }
+nav.toc .brand { font-family: var(--mono); font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+nav.toc a { display: grid; grid-template-columns: 28px 1fr; padding: 4px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+nav.toc a span { font-family: var(--mono); font-size: 11.5px; color: var(--muted); padding-top: 2px; }
+nav.toc a:hover { background: var(--zone); }
+@media (max-width: 920px) {
+  nav.toc { position: static; }
+  nav.toc ol { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+}
+
+main { min-width: 0; max-width: 960px; }
+header.top { padding-bottom: 8px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--acc); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(32px, 5vw, 46px); line-height: 1.05; margin: 8px 0 10px; letter-spacing: -.01em; text-wrap: balance; }
+.lead { font-size: 18px; color: var(--muted); max-width: 62ch; margin: 0; }
+
+section { padding-top: 30px; margin-top: 34px; border-top: 1px solid var(--line); scroll-margin-top: 16px; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.15; margin: 0 0 8px; display: flex; gap: 14px; align-items: baseline; text-wrap: balance; letter-spacing: -.005em; }
+h2 .n { font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--acc); flex: none; }
+h3 { font-size: 16px; margin: 26px 0 8px; }
+.tldr { font-size: 17px; max-width: 68ch; margin: 0 0 18px; }
+p, li { max-width: 72ch; }
+ul.tight, ol.tight { padding-left: 20px; margin: 8px 0 14px; }
+ul.tight li, ol.tight li { margin: 3px 0; }
+
+figure { margin: 18px 0 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 18px 14px; }
+figure .scroll { overflow-x: auto; }
+figure svg { display: block; width: 100%; height: auto; }
+figure svg.w1000 { min-width: 820px; }
+figure svg.w760 { min-width: 620px; }
+figure svg.w640 { min-width: 520px; }
+figcaption { font-size: 13.5px; color: var(--muted); margin-top: 10px; max-width: 86ch; }
+
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); margin: 12px 0 18px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--zone); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.star td { background: var(--acc-soft); }
+.pill { display: inline-block; font-family: var(--mono); font-size: 11px; padding: 1px 7px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--good); border-color: currentColor; }
+.pill.mid { color: var(--hot); border-color: currentColor; }
+.pill.old { color: var(--muted); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 14px 0 18px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+.card h4 { margin: 0 0 6px; font-size: 14.5px; }
+.card p { margin: 0; font-size: 14px; color: var(--muted); }
+.card .big { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+.key { border-left: 3px solid var(--acc); background: var(--acc-soft); padding: 11px 16px; border-radius: 0 10px 10px 0; margin: 16px 0; max-width: 78ch; }
+.key strong { color: var(--acc); }
+.warn { border-left-color: var(--hot); background: var(--hot-soft); }
+.warn strong { color: var(--hot); }
+
+code { font-family: var(--mono); font-size: .9em; background: var(--zone); padding: 1px 5px; border-radius: 4px; }
+pre { background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: 13px/1.6 var(--mono); margin: 12px 0 18px; }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+pre .c { color: #8a93a8; }
+.formula { font-family: var(--mono); font-size: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: inline-block; margin: 8px 0 12px; }
+
+/* tokens */
+.tokcmp { display: grid; gap: 10px; }
+.tokline { display: grid; grid-template-columns: 150px 1fr 120px; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.tokline.star { border-color: var(--acc); box-shadow: inset 3px 0 0 var(--acc); }
+.tokline .name { font-weight: 600; font-size: 14px; }
+.tokline .name small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.tokline .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; }
+@media (max-width: 640px) { .tokline { grid-template-columns: 1fr; } .tokline .meta { text-align: left; } }
+.toks { display: flex; flex-wrap: wrap; gap: 4px; }
+.tk { font-family: var(--mono); font-size: 13.5px; padding: 3px 7px; border-radius: 5px; border: 1px solid var(--line); background: var(--acc-soft); white-space: pre; }
+.tk:nth-child(even) { background: var(--hot-soft); }
+.tk .id { display: block; font-size: 10px; color: var(--muted); text-align: center; }
+
+.bpe { display: grid; gap: 8px; }
+.bpe-row { display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.bpe-row .step { font-size: 13px; }
+.bpe-row .step b { display: block; font-size: 13.5px; }
+.bpe-row .step span { color: var(--muted); font-size: 12px; }
+.words { display: flex; flex-wrap: wrap; gap: 10px; }
+.word { display: inline-flex; gap: 2px; align-items: center; }
+.word .ch { font-family: var(--mono); font-size: 13px; padding: 2px 6px; border-radius: 4px; background: var(--zone); border: 1px solid var(--line); }
+.word .ch.new { background: var(--acc-soft); border-color: var(--acc); color: var(--acc); font-weight: 600; }
+.word .cnt { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-left: 3px; }
+@media (max-width: 640px) { .bpe-row { grid-template-columns: 1fr; } }
+
+/* geração em loop */
+.genloop { display: grid; gap: 6px; font-family: var(--mono); font-size: 13.5px; }
+.genloop div { display: grid; grid-template-columns: minmax(0, 330px) 30px auto; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); }
+.genloop .ctx { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.genloop .arrow { color: var(--line-strong); text-align: center; }
+.genloop .out { color: var(--acc); font-weight: 600; }
+.genloop .eos { color: var(--hot); }
+
+/* respostas comparadas */
+.answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+@media (max-width: 760px) { .answers { grid-template-columns: 1fr; } }
+.answer { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; align-content: start; }
+.answer.final { border-color: var(--acc); box-shadow: inset 0 3px 0 var(--acc); }
+.answer .who { font-family: var(--mono); font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.answer .bubble { font-size: 14px; background: var(--zone); border-radius: 10px; padding: 10px 12px; }
+.answer .verdict { font-size: 13px; color: var(--muted); }
+.prompt-line { font-family: var(--mono); font-size: 13.5px; padding: 10px 12px; border: 1px dashed var(--line-strong); border-radius: 10px; display: inline-block; }
+
+/* laboratório de sampling */
+.lab { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 16px 0 20px; display: grid; gap: 16px; }
+.lab-top { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button, .presets button, .lab-foot button { font: 500 13px var(--body); border: 0; background: var(--surface); color: var(--ink); padding: 7px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--acc); color: #fff; }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { color: #0d1016; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seg button[aria-pressed="true"] { color: #0d1016; } }
+.presets { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.presets button, .lab-foot button { border: 1px solid var(--line); border-radius: 8px; }
+.presets button:hover, .lab-foot button:hover, .seg button:hover:not([aria-pressed="true"]) { background: var(--zone); }
+.sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 22px; }
+.sliders .ctl { display: grid; gap: 4px; }
+.sliders .ctl.off { opacity: .4; }
+.sliders label { font-size: 13px; display: flex; justify-content: space-between; }
+.sliders output { font-family: var(--mono); font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--acc); }
+.bars { display: grid; gap: 6px; }
+.barrow { display: grid; grid-template-columns: 80px 1fr 132px; gap: 10px; align-items: center; font-size: 13.5px; }
+.barrow .t { font-family: var(--mono); }
+.barrow .track { height: 18px; background: var(--zone); border-radius: 4px; position: relative; overflow: hidden; }
+.barrow .fill { position: absolute; inset: 0 auto 0 0; background: var(--acc); border-radius: 4px; transition: width .2s; }
+.barrow.out .fill { background: var(--line-strong); opacity: .45; }
+.barrow.out .t { color: var(--muted); text-decoration: line-through; }
+.barrow .v { font-family: var(--mono); font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--muted); }
+.barrow .v b { color: var(--ink); }
+.lab-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; font-size: 13.5px; }
+#summary { color: var(--muted); }
+#drawout { font-family: var(--mono); font-size: 12.5px; }
+
+.check { list-style: none; padding: 0; display: grid; gap: 8px; margin: 12px 0; }
+.check li { display: grid; grid-template-columns: 22px 1fr; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; max-width: none; }
+.check li::before { content: ""; width: 14px; height: 14px; border: 2px solid var(--acc); border-radius: 4px; margin-top: 4px; }
+
+.ideas { counter-reset: idea; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.ideas li { counter-increment: idea; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 12px 50px; position: relative; font-size: 14px; max-width: none; }
+.ideas li::before { content: counter(idea, decimal-leading-zero); position: absolute; left: 14px; top: 12px; font-family: var(--mono); font-size: 12px; color: var(--acc); font-weight: 600; }
+
+.search { width: 100%; max-width: 380px; font: 14px var(--body); padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink); }
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.links a { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; text-decoration: none; color: var(--ink); }
+.links a b { color: var(--acc); }
+.links a span { display: block; font-size: 13px; color: var(--muted); }
+footer { margin-top: 48px; font-size: 13px; color: var(--muted); }
+
+
+/* blocos de código */
+h3.code-h { display: flex; align-items: center; gap: 10px; margin-top: 30px; }
+h3.code-h::before { content: "py"; font-family: var(--mono); font-size: 11px; font-weight: 600; color: var(--acc); border: 1px solid var(--acc); border-radius: 5px; padding: 0 6px; }
+.code { margin: 10px 0 16px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--code-bg); }
+.code-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 10px 8px 14px; background: #1a1e27; color: #c9cfdc; font: 500 12.5px var(--body); }
+.code-title { flex: 1; min-width: 200px; }
+.code-note { font-size: 12px; color: #9aa3b5; }
+.code-note code { background: #262b36; color: #e6e9f0; }
+.code pre { margin: 0; border-radius: 0; max-height: 560px; overflow: auto; }
+button.copy { font: 600 12px var(--body); border: 1px solid #3a4150; background: #232833; color: #e6e9f0; border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+button.copy:hover { background: #2d3341; }
+button.copy.done { border-color: #5fd39a; color: #5fd39a; }
+
+
+/* código */
+h3.step { margin-top: 34px; }
+h4.substep { margin: 22px 0 6px; font-size: 16px; }
+.code { margin: 12px 0 18px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: var(--code-bg); }
+.code-head { display: flex; align-items: center; gap: 12px; padding: 7px 10px 7px 14px; background: #1a1e27; color: #c9cfdc; font: 500 12.5px var(--body); }
+.code-title { flex: 1; }
+.code-title::before { content: "Python · "; color: #8f98ab; }
+.code pre { margin: 0; border-radius: 0; max-height: 600px; overflow: auto; }
+button.copy { font: 600 12px var(--body); border: 1px solid #3a4150; background: #232833; color: #e6e9f0; border-radius: 7px; padding: 5px 12px; cursor: pointer; }
+button.copy:hover { background: #2d3341; }
+button.copy.done { border-color: #5fd39a; color: #5fd39a; }
+details.scratch { margin: 26px 0 6px; border: 1px dashed var(--line); border-radius: 10px; padding: 0 14px; }
+details.scratch > summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 14px; color: var(--muted); }
+
+/* svg */
+svg text { font-family: var(--body); font-size: 12.5px; fill: var(--ink); }
+svg .b { font-weight: 600; font-size: 13px; }
+svg .s { fill: var(--muted); font-size: 11.5px; }
+svg .m { font-family: var(--mono); font-size: 11px; }
+svg .zt { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; fill: var(--muted); font-weight: 600; }
+svg .ta { fill: var(--acc); }
+svg .th { fill: var(--hot); }
+svg .tg { fill: var(--good); }
+svg .tb { fill: var(--bad); }
+svg .box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.2; }
+svg .zone { fill: var(--zone); stroke: var(--line); stroke-width: 1; }
+svg .acc { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 1.8; }
+svg .hot { fill: var(--hot-soft); stroke: var(--hot); stroke-width: 1.6; }
+svg .edge { fill: none; stroke: var(--line-strong); stroke-width: 1.3; }
+svg .edge-acc { fill: none; stroke: var(--acc); stroke-width: 2.2; }
+svg .edge-hot { fill: none; stroke: var(--hot); stroke-width: 2.2; }
+svg .faint { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+svg .frame { fill: none; stroke: var(--line-strong); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .frame-acc { fill: var(--acc-soft); fill-opacity: .35; stroke: var(--acc); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg .ah { fill: var(--line-strong); }
+svg .aha { fill: var(--acc); }
+svg .ahh { fill: var(--hot); }
+svg .bar { fill: var(--line-strong); }
+svg .bar-acc { fill: var(--acc); }
+svg .bar-hot { fill: var(--hot); }
+svg .node { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1.3; }
+svg .node-acc { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 1.8; }
+svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+svg .div { stroke: var(--line); stroke-width: 1; }
+
+/* módulo 2 */
+.code-note { font-size: 12px; color: #9aa3b5; white-space: nowrap; }
+@media (max-width: 640px) { .code-note { display: none; } }
+figure svg { margin: 0 auto; }
+.formula { font-weight: 500; }
+td.num { white-space: normal; }
+.code.prompt .code-title::before { content: "Prompt · "; }
+.code.prompt pre { white-space: pre-wrap; background: #171b24; }
+
+</style>
+</head>
+<body>
+<div class="layout">
+
+<nav class="toc" aria-label="Índice">
+  <div class="brand">Módulo 2 · índice</div>
+  <ol>
+    <li><a href="#mapa"><span>00</span>Mapa geral</a></li>
+    <li><a href="#exemplo"><span>01</span>O exemplo que vamos seguir</a></li>
+    <li><a href="#finetuning"><span>02</span>Fine-tuning</a></li>
+    <li><a href="#peft"><span>03</span>PEFT: Adapters e LoRA</a></li>
+    <li><a href="#prompt"><span>04</span>Prompt engineering</a></li>
+    <li><a href="#rag"><span>05</span>RAG: a ideia</a></li>
+    <li><a href="#indice"><span>06</span>Retrieval · construir o índice</a></li>
+    <li><a href="#pesquisa"><span>07</span>Retrieval · pesquisar no índice</a></li>
+    <li><a href="#generation"><span>08</span>Generation</a></li>
+    <li><a href="#raft"><span>09</span>RAFT: quando o Retrieval falha</a></li>
+    <li><a href="#avaliacao"><span>10</span>Evaluation</a></li>
+    <li><a href="#sistema"><span>11</span>O sistema completo</a></li>
+    <li><a href="#comparar"><span>12</span>Qual usar</a></li>
+    <li><a href="#glossario"><span>13</span>Glossário</a></li>
+    <li><a href="#recursos"><span>14</span>Recursos</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="top">
+  <div class="eyebrow">AI Engineer · Módulo 2 · Cheatsheet</div>
+  <h1>Adaptar um LLM a um domínio específico</h1>
+  <p class="lead">Fine-tuning, prompt engineering e RAG, seguidos com a mesma pergunta do início ao fim: “What is the refund policy?”</p>
+  <p style="font-size:14px;color:var(--muted);margin:10px 0 0;max-width:74ch">Só há código onde o instrutor indica uma biblioteca de exemplo: PEFT, dedoc, Layout Parser, LangChain (text splitters, HuggingFaceEmbeddings, ChatOllama), embeddings da OpenAI, CLIP e Faiss. Cada snippet parte do exemplo oficial dessa biblioteca, com os comentários em português. Os blocos marcados “Prompt” são exemplos de prompts, não são código. Tudo isto é guia e referência, não é código final: cada caso real pede adaptações.</p>
+</header>
+
+<section id="mapa">
+  <h2><span class="n">00</span>Mapa geral</h2>
+  <p class="tldr">Um LLM de uso geral não conhece a tua empresa. Há três formas de o adaptar, e este módulo é a comparação entre elas.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 264" style="min-width:820px;" role="img" aria-label="Um LLM de uso geral dá uma resposta genérica; há três formas de o adaptar ao domínio">
+      <defs><marker id="f1n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f1a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f1h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="box" x="16" y="16" width="250" height="56" rx="8"/>
+      <text class="b" x="141" y="40.5" text-anchor="middle">“What is the refund policy?”</text>
+      <text class="s" x="141" y="56.5" text-anchor="middle">pergunta do cliente</text>
+      <path class="edge" d="M266 44L304 44" marker-end="url(#f1n)"/>
+      <rect class="box" x="306" y="16" width="190" height="56" rx="8"/>
+      <text class="b" x="401" y="40.5" text-anchor="middle">LLM de uso geral</text>
+      <text class="s" x="401" y="56.5" text-anchor="middle">treinado como no Módulo 1</text>
+      <path class="edge" d="M496 44L534 44" marker-end="url(#f1n)"/>
+      <rect class="hot" x="536" y="16" width="448" height="56" rx="8"/>
+      <text class="b" x="760" y="40.5" text-anchor="middle">Resposta genérica</text>
+      <text class="s" x="760" y="56.5" text-anchor="middle">fala de reembolsos em geral, não conhece a tua empresa</text>
+      <rect class="zone" x="16" y="96" width="968" height="152" rx="10"/>
+      <text class="zt" x="30" y="118">TRÊS FORMAS DE ADAPTAR O LLM AO DOMÍNIO</text>
+      <rect class="box" x="30" y="132" width="300" height="100" rx="8"/>
+      <text class="b" x="180" y="170.5" text-anchor="middle">1 · Fine-tuning</text>
+      <text class="s" x="180" y="186.5" text-anchor="middle">treinar o LLM com dados do domínio</text>
+      <text class="s" x="180" y="202.5" text-anchor="middle">muda os weights</text>
+      <rect class="box" x="350" y="132" width="300" height="100" rx="8"/>
+      <text class="b" x="500" y="170.5" text-anchor="middle">2 · Prompt engineering</text>
+      <text class="s" x="500" y="186.5" text-anchor="middle">juntar instruções e documentos à prompt</text>
+      <text class="s" x="500" y="202.5" text-anchor="middle">o modelo fica igual</text>
+      <rect class="acc" x="670" y="132" width="300" height="100" rx="8"/>
+      <text class="b" x="820" y="170.5" text-anchor="middle">3 · RAG</text>
+      <text class="s" x="820" y="186.5" text-anchor="middle">procurar os documentos relevantes</text>
+      <text class="s" x="820" y="202.5" text-anchor="middle">e pôr só esses na prompt</text>
+    </svg>
+    </div>
+    <figcaption>O problema e as três soluções do módulo. As três tentam chegar à mesma resposta específica: “You can return items for any reason within 30 days of your purchase”.</figcaption>
+  </figure>
+  <p>Um LLM treinado como no Módulo 1 sabe muito sobre o mundo, mas nunca viu os documentos da tua organização. Se um cliente perguntar “What is the refund policy?”, o modelo responde com generalidades sobre políticas de reembolso. Num negócio isso não serve: a resposta tem de ser a da empresa.</p>
+  <p>Adaptar o LLM a um domínio específico é fazê-lo responder com o conhecimento desse domínio. Há três formas de o fazer:</p>
+  <div class="tbl"><table><thead><tr><th>Técnica</th><th>O que faz</th><th>O que muda</th></tr></thead><tbody>
+    <tr><td><b>Fine-tuning</b></td><td>Treina o LLM com dados do domínio</td><td>Os weights do modelo</td></tr>
+    <tr><td><b>Prompt engineering</b></td><td>Modifica a prompt antes de a enviar ao LLM: junta-lhe instruções, exemplos e documentos</td><td>O texto enviado. O modelo fica igual</td></tr>
+    <tr><td><b>RAG</b> (Retrieval-Augmented Generation)</td><td>Procura os documentos relevantes para a pergunta e põe só esses na prompt</td><td>O texto enviado, com uma pesquisa antes. O modelo fica igual</td></tr>
+  </tbody></table></div>
+  <p>A ordem do módulo é esta, e cada técnica responde a um problema da anterior. O fine-tuning é caro (secções 02 e 03). O prompt engineering é barato mas não aguenta muitos documentos (secção 04). O RAG resolve isso com uma pesquisa (secções 05 a 08). No fim, o RAFT junta as três (secção 09), e falta saber medir se o resultado é bom (secção 10) e montar o sistema completo (secção 11).</p>
+</section>
+<section id="exemplo">
+  <h2><span class="n">01</span>O exemplo que vamos seguir</h2>
+  <p class="tldr">O chatbot de suporte de uma loja, e três perguntas a que um LLM de uso geral não sabe responder.</p>
+  <p>Para as três técnicas se poderem comparar, o caso é sempre o mesmo, e é o do instrutor: o chatbot de suporte de uma loja. A loja tem documentos internos (a política de reembolso, os envios, o apoio ao cliente), e os clientes fazem perguntas cuja resposta está nesses documentos:</p>
+  <div class="tbl"><table><thead><tr><th>Pergunta do cliente</th><th>Resposta que a empresa quer</th></tr></thead><tbody>
+    <tr><td>What is the refund policy?</td><td>You can return items for any reason within 30 days of your purchase</td></tr>
+    <tr><td>How long does the shipping take?</td><td>Typically 14 days.</td></tr>
+    <tr><td>What is the contact of customer service?</td><td>Call (800) 123-4567</td></tr>
+  </tbody></table></div>
+  <p>Sem adaptação, o LLM não tem como saber nenhuma destas respostas: os 30 dias, os 14 dias e o número de telefone só existem nos documentos da loja. Cada técnica é uma maneira diferente de fazer chegar essa informação à resposta. A primeira pergunta acompanha o módulo do início ao fim.</p>
+</section>
+<section id="finetuning">
+  <h2><span class="n">02</span>Fine-tuning</h2>
+  <p class="tldr">Treinar o LLM com os dados do domínio. O conhecimento fica guardado nos weights.</p>
+  <p><b>Onde estamos:</b> o modelo original não sabe responder. A primeira forma de o adaptar é a mais direta: treiná-lo com os dados da empresa.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 196" style="min-width:820px;" role="img" aria-label="Treino: o LLM geral passa por um algoritmo de treino que lê os documentos e sai um LLM especializado">
+      <defs><marker id="f2n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f2h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="frame" x="360" y="12" width="280" height="54" rx="8"/>
+      <text class="b" x="500" y="35" text-anchor="middle">Document database</text>
+      <text class="s" x="500" y="52" text-anchor="middle">PDFs, imagens, HTMLs, ...</text>
+      <path class="edge" d="M500 70L500 108" marker-start="url(#f2n)" marker-end="url(#f2n)"/>
+      <rect class="box" x="60" y="112" width="230" height="60" rx="8"/>
+      <text class="b" x="175" y="138.5" text-anchor="middle">General-purpose LLM</text>
+      <text class="s" x="175" y="154.5" text-anchor="middle">weights originais</text>
+      <path class="edge" d="M290 142L378 142" marker-end="url(#f2n)"/>
+      <rect class="acc" x="380" y="112" width="240" height="60" rx="8"/>
+      <text class="b" x="500" y="138.5" text-anchor="middle">Training algorithm</text>
+      <text class="s" x="500" y="154.5" text-anchor="middle">prever o próximo token · loss · ajustar</text>
+      <path class="edge" d="M620 142L708 142" marker-end="url(#f2n)"/>
+      <rect class="hot" x="710" y="112" width="230" height="60" rx="8"/>
+      <text class="b" x="825" y="138.5" text-anchor="middle">Specialized LLM</text>
+      <text class="s" x="825" y="154.5" text-anchor="middle">tuned weights</text>
+    </svg>
+    </div>
+    <figcaption>Treino. O modelo que entra e o que sai são o mesmo modelo, com weights diferentes.</figcaption>
+  </figure>
+  <p>Parte-se de um LLM de uso geral e treina-se sobre os documentos da organização. O que sai é o mesmo modelo com os weights afinados (tuned weights): um LLM especializado. O “Training algorithm” da figura é o ciclo do Módulo 1 (secção 06): dar texto, prever o próximo token, medir o loss, ajustar os weights. O motor é o mesmo do pre-training e do SFT. Só mudam os dados.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 170" style="min-width:820px;" role="img" aria-label="Inferência depois do fine-tuning: três perguntas, o LLM especializado, três respostas da empresa">
+      <defs><marker id="f3n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f3a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f3h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="hot" x="420" y="16" width="150" height="138" rx="8"/>
+      <text class="b" x="495" y="81.5" text-anchor="middle">Specialized LLM</text>
+      <text class="s" x="495" y="97.5" text-anchor="middle">sem documentos</text>
+      <rect class="box" x="16" y="16" width="340" height="38" rx="8"/>
+      <text x="186" y="39.5" text-anchor="middle">“What is the return policy?”</text>
+      <path class="edge" d="M356 35L418 35" marker-end="url(#f3n)"/>
+      <path class="edge" d="M570 35L632 35" marker-end="url(#f3n)"/>
+      <rect class="acc" x="634" y="16" width="350" height="38" rx="8"/>
+      <text x="809" y="39.5" text-anchor="middle">You can return items for any reason within 30 days</text>
+      <rect class="box" x="16" y="66" width="340" height="38" rx="8"/>
+      <text x="186" y="89.5" text-anchor="middle">“How long does the shipping take?”</text>
+      <path class="edge" d="M356 85L418 85" marker-end="url(#f3n)"/>
+      <path class="edge" d="M570 85L632 85" marker-end="url(#f3n)"/>
+      <rect class="acc" x="634" y="66" width="350" height="38" rx="8"/>
+      <text x="809" y="89.5" text-anchor="middle">Typically 14 days.</text>
+      <rect class="box" x="16" y="116" width="340" height="38" rx="8"/>
+      <text x="186" y="139.5" text-anchor="middle">“What is the contact of customer service?”</text>
+      <path class="edge" d="M356 135L418 135" marker-end="url(#f3n)"/>
+      <path class="edge" d="M570 135L632 135" marker-end="url(#f3n)"/>
+      <rect class="acc" x="634" y="116" width="350" height="38" rx="8"/>
+      <text x="809" y="139.5" text-anchor="middle">Call (800) 123-4567</text>
+    </svg>
+    </div>
+    <figcaption>Inferência. O modelo responde com os dados da empresa sem receber nenhum documento: o conhecimento está nos weights.</figcaption>
+  </figure>
+  <p>Depois do treino, o modelo responde com os dados da empresa sem lhe dares nenhum documento. A resposta vem dos weights.</p>
+  <h3 class="step">Os dados de treino</h3>
+  <p>Treinar sobre os documentos tal como estão ensina o modelo a continuar esse texto, não a responder a perguntas sobre ele. Por isso, na prática, os documentos são convertidos em <b>pares pergunta–resposta</b>, como os da tabela da secção 01, e o treino é um SFT como o da secção 09 do Módulo 1. São precisos centenas ou milhares de pares, muitas vezes gerados com a ajuda de um LLM e revistos por pessoas.</p>
+  <h3 class="step">Há duas maneiras de fazer fine-tuning</h3>
+  <p>A primeira é atualizar <b>todos</b> os parâmetros do modelo (full fine-tuning), e é a desta secção. A segunda é o PEFT, na secção seguinte.</p>
+  <p>Um LLM é uma pilha de N transformer blocks, e cada block tem uma attention e um MLP (o feed forward do Módulo 1: duas linear layers, com os weights W1 e W2). “Todos os parâmetros” são os weights da attention e do MLP, em todos os blocks. O treino ajusta-os a todos.</p>
+  <h3 class="step">O custo</h3>
+  <p>Funciona, mas é caro, e a razão não é só o número de weights. Durante o treino, para <b>cada</b> weight o computador guarda também o seu gradiente e os dois valores de estado do optimizer AdamW (Módulo 1, secção 06). Com números de 32 bits são 4 bytes do weight, 4 do gradiente e 8 do optimizer: cerca de <b>16 bytes por parâmetro</b> para treinar, contra 2 bytes por parâmetro só para usar o modelo (com números de 16 bits).</p>
+  <div class="tbl"><table><thead><tr><th>Modelo</th><th>Parâmetros</th><th>Memória para usar</th><th>Memória para treinar tudo</th></tr></thead><tbody>
+    <tr><td>Um modelo de 7B</td><td class=num>7 mil milhões</td><td class=num>~14 GB</td><td class=num>~112 GB</td></tr>
+    <tr><td>GPT-3</td><td class=num>175 mil milhões</td><td class=num>~350 GB</td><td class=num>~2 800 GB</td></tr>
+  </tbody></table></div>
+  <p>Isto sem contar com os valores intermédios do cálculo. E há um segundo custo: no fim ficas com uma cópia inteira do modelo por cada domínio ou cliente. É para resolver isto que existe o PEFT.</p>
+</section>
+<section id="peft">
+  <h2><span class="n">03</span>PEFT: Adapters e LoRA</h2>
+  <p class="tldr">Congelar os weights do modelo e treinar só uma peça pequena. É assim que se faz fine-tuning na prática.</p>
+  <p><b>Onde estamos:</b> o full fine-tuning funciona mas é caro, porque treina todos os weights. O PEFT (Parameter-Efficient Fine-Tuning) é a segunda maneira de fazer fine-tuning: treinar o LLM <b>sem atualizar todos os parâmetros</b>.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 220" style="min-width:820px;" role="img" aria-label="Full fine-tuning atualiza todos os weights de todos os blocks; PEFT congela-os e treina uma peça pequena">
+      <defs><marker id="f4n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f4h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="zone" x="16" y="12" width="470" height="196" rx="10"/>
+      <text class="zt" x="30" y="34">FULL FINE-TUNING</text>
+      <text class="s th" x="472" y="34" text-anchor="end">todos os weights são atualizados</text>
+      <rect class="zone" x="514" y="12" width="470" height="196" rx="10"/>
+      <text class="zt" x="528" y="34">PEFT</text>
+      <text class="s ta" x="970" y="34" text-anchor="end">weights congelados + peça nova treinável</text>
+      <text class="s" x="40" y="74">Block N</text>
+      <text class="s" x="538" y="74">Block N</text>
+      <rect class="hot" x="110" y="50" width="150" height="38" rx="8"/>
+      <text class="b" x="185" y="73.5" text-anchor="middle">Attention</text>
+      <rect class="hot" x="270" y="50" width="200" height="38" rx="8"/>
+      <text class="b" x="370" y="73.5" text-anchor="middle">MLP · W1, W2</text>
+      <rect class="box" x="608" y="50" width="130" height="38" rx="8"/>
+      <text class="b" x="673" y="73.5" text-anchor="middle">Attention</text>
+      <rect class="box" x="746" y="50" width="130" height="38" rx="8"/>
+      <text class="b" x="811" y="73.5" text-anchor="middle">MLP</text>
+      <rect class="acc" x="884" y="50" width="86" height="38" rx="8"/>
+      <text class="b" x="927" y="73.5" text-anchor="middle">novo</text>
+      <text class="s" x="40" y="124">...</text>
+      <text class="s" x="538" y="124">...</text>
+      <rect class="hot" x="110" y="100" width="150" height="38" rx="8"/>
+      <text class="b" x="185" y="123.5" text-anchor="middle">Attention</text>
+      <rect class="hot" x="270" y="100" width="200" height="38" rx="8"/>
+      <text class="b" x="370" y="123.5" text-anchor="middle">MLP · W1, W2</text>
+      <rect class="box" x="608" y="100" width="130" height="38" rx="8"/>
+      <text class="b" x="673" y="123.5" text-anchor="middle">Attention</text>
+      <rect class="box" x="746" y="100" width="130" height="38" rx="8"/>
+      <text class="b" x="811" y="123.5" text-anchor="middle">MLP</text>
+      <rect class="acc" x="884" y="100" width="86" height="38" rx="8"/>
+      <text class="b" x="927" y="123.5" text-anchor="middle">novo</text>
+      <text class="s" x="40" y="174">Block 1</text>
+      <text class="s" x="538" y="174">Block 1</text>
+      <rect class="hot" x="110" y="150" width="150" height="38" rx="8"/>
+      <text class="b" x="185" y="173.5" text-anchor="middle">Attention</text>
+      <rect class="hot" x="270" y="150" width="200" height="38" rx="8"/>
+      <text class="b" x="370" y="173.5" text-anchor="middle">MLP · W1, W2</text>
+      <rect class="box" x="608" y="150" width="130" height="38" rx="8"/>
+      <text class="b" x="673" y="173.5" text-anchor="middle">Attention</text>
+      <rect class="box" x="746" y="150" width="130" height="38" rx="8"/>
+      <text class="b" x="811" y="173.5" text-anchor="middle">MLP</text>
+      <rect class="acc" x="884" y="150" width="86" height="38" rx="8"/>
+      <text class="b" x="927" y="173.5" text-anchor="middle">novo</text>
+    </svg>
+    </div>
+    <figcaption>As duas maneiras de fazer fine-tuning. À esquerda, o treino mexe em tudo (laranja). À direita, o modelo original não muda (branco) e só as peças novas (azul) são treinadas.</figcaption>
+  </figure>
+  <p>A ideia comum a todas as técnicas de PEFT: <b>congelar</b> (frozen) os weights do modelo original e treinar só um conjunto pequeno de parâmetros. Como só essa parte precisa de gradiente e de estado do optimizer, a memória e o tempo de treino caem muito. O slide do instrutor lista seis técnicas:</p>
+  <div class="tbl"><table><thead><tr><th>Técnica</th><th>Ideia</th></tr></thead><tbody>
+    <tr class="star"><td><b>Adapters</b></td><td>Acrescentar um módulo pequeno treinável dentro de cada transformer layer</td></tr>
+    <tr class="star"><td><b>LoRA</b></td><td>Acrescentar matrizes de baixo rank (low-rank) às linear layers</td></tr>
+    <tr><td>Prompt tuning</td><td>Aprender embeddings extra (virtual tokens) que se juntam ao input. Não confundir com prompt engineering, que é escrever prompts à mão</td></tr>
+    <tr><td>Activation scalers</td><td>Acrescentar três vectores de escala por layer</td></tr>
+    <tr><td>Bias-only</td><td>Afinar só os termos de bias que já existem</td></tr>
+    <tr><td>Sparse weight deltas</td><td>Aprender uma máscara esparsa de diferenças de weights, por cima dos weights congelados</td></tr>
+  </tbody></table></div>
+  <p>As mais usadas são as duas primeiras, e é nelas que o instrutor aprofunda.</p>
+  <h3 class="step">Adapters</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 230" style="min-width:820px;" role="img" aria-label="Adapter: um módulo pequeno treinável em cada transformer block, em forma de funil com residual connection">
+      <defs><marker id="f5n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f5h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="zone" x="16" y="12" width="400" height="206" rx="10"/>
+      <text class="zt" x="30" y="34">UM TRANSFORMER BLOCK</text>
+      <rect class="box" x="36" y="92" width="100" height="52" rx="8"/>
+      <text class="b" x="86" y="114.5" text-anchor="middle">Attention</text>
+      <text class="s" x="86" y="130.5" text-anchor="middle">congelada</text>
+      <path class="edge" d="M136 118L158 118" marker-end="url(#f5n)"/>
+      <rect class="box" x="160" y="92" width="100" height="52" rx="8"/>
+      <text class="b" x="210" y="114.5" text-anchor="middle">MLP</text>
+      <text class="s" x="210" y="130.5" text-anchor="middle">congelado</text>
+      <path class="edge" d="M260 118L282 118" marker-end="url(#f5n)"/>
+      <rect class="hot" x="284" y="92" width="112" height="52" rx="8"/>
+      <text class="b" x="340" y="114.5" text-anchor="middle">Adapter</text>
+      <text class="s" x="340" y="130.5" text-anchor="middle">treinável</text>
+      <rect class="zone" x="440" y="12" width="544" height="206" rx="10"/>
+      <text class="zt" x="454" y="34">DENTRO DO ADAPTER</text>
+      <text class="b" x="462" y="123" text-anchor="middle">x</text>
+      <path class="edge" d="M472 118L498 118" marker-end="url(#f5n)"/>
+      <rect class="box" x="500" y="92" width="124" height="52" rx="8"/>
+      <text class="b" x="562" y="114.5" text-anchor="middle">Linear</text>
+      <text class="s" x="562" y="130.5" text-anchor="middle">d → m (reduz)</text>
+      <path class="edge" d="M624 118L646 118" marker-end="url(#f5n)"/>
+      <rect class="box" x="648" y="92" width="96" height="52" rx="8"/>
+      <text class="b" x="696" y="114.5" text-anchor="middle">Activation</text>
+      <text class="s" x="696" y="130.5" text-anchor="middle">ReLU</text>
+      <path class="edge" d="M744 118L766 118" marker-end="url(#f5n)"/>
+      <rect class="box" x="768" y="92" width="124" height="52" rx="8"/>
+      <text class="b" x="830" y="114.5" text-anchor="middle">Linear</text>
+      <text class="s" x="830" y="130.5" text-anchor="middle">m → d (expande)</text>
+      <path class="edge" d="M892 118L913 118" marker-end="url(#f5n)"/>
+      <circle class="node" cx="928" cy="118" r="13"/>
+      <text class="b" x="928" y="123" text-anchor="middle">+</text>
+      <path class="edge" d="M941 118L972 118" marker-end="url(#f5n)"/>
+      <path class="edge-acc" d="M478 108V60H928V103" marker-end="url(#f5a)"/>
+      <text class="s ta" x="703" y="52" text-anchor="middle">residual connection: soma-se o x original</text>
+      <text class="s" x="710" y="176" text-anchor="middle">d = tamanho do vector de cada token · m = muito menor que d</text>
+    </svg>
+    </div>
+    <figcaption>Adapter. O slide do instrutor desenha um por block; o paper original insere dois por layer (um depois da attention, outro depois do MLP).</figcaption>
+  </figure>
+  <p>Congelam-se os layers que já existem e acrescenta-se um módulo novo em cada transformer block. O treino só mexe nesses módulos novos.</p>
+  <p>Um adapter é um funil. Cada token chega como um vector de <code>d</code> números (4096 num modelo de 7 mil milhões de parâmetros). Uma linear layer reduz esse vector para <code>m</code> números, com m muito menor do que d (por exemplo 64). Passa por uma activation, e uma segunda linear layer volta a expandi-lo para d números. No fim, o resultado soma-se ao vector original: é a residual connection do Módulo 1 (secção 04). Como o meio do funil é estreito, o adapter tem poucos parâmetros.</p>
+  <p>No paper original (Houlsby et al., 2019), este método ficou a 0,4% do desempenho do full fine-tuning no benchmark GLUE, acrescentando cerca de 3,6% de parâmetros por tarefa.</p>
+  <p>A desvantagem: o adapter é uma peça extra no caminho. Em inferência, cada token passa por mais um módulo em cada block, o que acrescenta latência. O LoRA resolve isto, e é a técnica que vais usar na prática.</p>
+  <h3 class="step">LoRA (Low-Rank Adaptation)</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 300" style="min-width:623px;max-width:760px;" role="img" aria-label="LoRA: o caminho original W fica congelado e soma-se um caminho paralelo com duas matrizes finas, B e A">
+      <defs><marker id="f6n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f6h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <text class="b" x="380" y="24" text-anchor="middle">x  (d_in números)</text>
+      <path class="edge" d="M380 32V50"/>
+      <path class="edge" d="M380 50H200V70" marker-end="url(#f6n)"/>
+      <path class="edge-acc" d="M380 50H560V70" marker-end="url(#f6a)"/>
+      <rect class="box" x="90" y="72" width="220" height="70" rx="8"/>
+      <text class="b" x="200" y="95.5" text-anchor="middle">W · congelado</text>
+      <text class="s" x="200" y="111.5" text-anchor="middle">pretrained weights</text>
+      <text class="s" x="200" y="127.5" text-anchor="middle">d_out × d_in</text>
+      <rect class="frame-acc" x="452" y="60" width="216" height="134" rx="10"/>
+      <rect class="acc" x="470" y="72" width="180" height="46" rx="8"/>
+      <text class="b" x="560" y="91.5" text-anchor="middle">B</text>
+      <text class="s" x="560" y="107.5" text-anchor="middle">r × d_in · encolhe para r</text>
+      <path class="edge-acc" d="M560 118L560 134" marker-end="url(#f6a)"/>
+      <rect class="acc" x="470" y="136" width="180" height="46" rx="8"/>
+      <text class="b" x="560" y="155.5" text-anchor="middle">A</text>
+      <text class="s" x="560" y="171.5" text-anchor="middle">d_out × r · estica de volta</text>
+      <text class="s ta" x="676" y="122">LoRA layer</text>
+      <text class="s ta" x="676" y="138">treinável</text>
+      <path class="edge" d="M200 142V236H365" marker-end="url(#f6n)"/>
+      <path class="edge-acc" d="M560 182V236H395" marker-end="url(#f6a)"/>
+      <text class="b" x="188" y="196" text-anchor="end">Wx</text>
+      <text class="b ta" x="572" y="220">A(Bx)</text>
+      <circle class="node" cx="380" cy="236" r="13"/>
+      <text class="b" x="380" y="241" text-anchor="middle">+</text>
+      <path class="edge" d="M380 249L380 270" marker-end="url(#f6n)"/>
+      <text class="b" x="380" y="290" text-anchor="middle">y = Wx + A(Bx)</text>
+    </svg>
+    </div>
+    <figcaption>LoRA numa linear layer. r é o rank: um número muito menor do que d_in e d_out. Depois do treino, o produto A·B pode ser somado a W e fica uma única matriz, do tamanho da original.</figcaption>
+  </figure>
+  <p>O LoRA também congela os weights existentes e acrescenta weights novos, mas noutro sítio: <b>dentro das linear layers</b>. Uma linear layer normal multiplica o vector de entrada <code>x</code> pela matriz <code>W</code>. O LoRA deixa esse caminho como está e abre um <b>caminho paralelo</b> com duas matrizes novas, B e A. Os dois resultados somam-se:</p>
+  <div class="formula">y = W·x + A(B·x)</div>
+  <p><code>W·x</code> é o caminho original, congelado. <code>A(B·x)</code> é o caminho novo, o único que é treinado. A matriz B encolhe o vector de <code>d_in</code> números para apenas <code>r</code> números, e a matriz A estica-o de volta para <code>d_out</code>. O <code>r</code> é o <b>rank</b>: um número pequeno (8, 16, 64) que tu escolhes. É daí que vem o nome low-rank.</p>
+  <p>Porque é que poupa tanto? Em vez de aprender uma matriz de mudanças do tamanho de W, aprende-se essa mudança como o produto de duas matrizes finas. Com <code>d_in = d_out = 4096</code> e <code>r = 8</code>:</p>
+  <div class="tbl"><table><thead><tr><th></th><th>Tamanho</th><th>Weights</th></tr></thead><tbody>
+    <tr><td>Matriz W inteira</td><td class=num>4096 × 4096</td><td class=num>16 777 216</td></tr>
+    <tr><td>LoRA: A + B</td><td class=num>4096 × 8 + 8 × 4096</td><td class=num>65 536 (0,39% de W)</td></tr>
+  </tbody></table></div>
+  <p>O LoRA tem três vantagens sobre os adapters. Primeira: depois do treino, o produto A·B é uma matriz do tamanho de W e pode ser <b>somado a W</b> (chama-se merge). Fica uma matriz só, e o modelo final tem a mesma forma e a mesma velocidade do original: zero latência extra. Segunda: o que se guarda são só A e B, um ficheiro de poucos MB. Podes ter um LoRA por cliente e trocá-los sobre o mesmo modelo base. Terceira: uma das duas matrizes começa a zeros, por isso no início <code>A(B·x) = 0</code> e o modelo é exatamente o original. O treino vai-o afastando aos poucos.</p>
+  <p>O paper (Hu et al., 2021) reporta, para o GPT-3 de 175 mil milhões de parâmetros, cerca de 10 000 vezes menos parâmetros treináveis e 3 vezes menos memória de GPU do que o full fine-tuning.</p>
+  <h3 class="step">Na prática: a biblioteca PEFT</h3>
+  <p>A biblioteca que o instrutor indica é a <a href="https://github.com/huggingface/peft">PEFT</a> da Hugging Face, que implementa o LoRA, os adapters e outras técnicas, e se integra com a <code>transformers</code>. O exemplo do README faz três coisas: carrega um modelo (um Qwen de 3 mil milhões de parâmetros), descreve o LoRA numa configuração, e junta-o ao modelo com <code>get_peft_model</code>.</p>
+  <p>A configuração tem as escolhas que vimos. <code>r</code> é o rank. <code>lora_alpha</code> é um fator de escala do caminho novo. <code>target_modules</code>, opcional, diz quais as linear layers que recebem LoRA: <code>q_proj</code> e <code>v_proj</code> são as projeções Q e V da attention (Módulo 1, secção 04).</p>
+  <div class="code"><div class="code-head"><span class="code-title">Juntar LoRA a um modelo</span><span class="code-note">baseado no README do PEFT</span><button type="button" class="copy" data-target="py-0">Copiar</button></div><pre><code id="py-0"><span class="c"># pip install peft</span>
+from transformers import AutoModelForCausalLM
+from peft import LoraConfig, TaskType, get_peft_model
+
+model_id = &quot;Qwen/Qwen2.5-3B-Instruct&quot;
+model = AutoModelForCausalLM.from_pretrained(model_id, device_map=&quot;auto&quot;)
+
+peft_config = LoraConfig(
+    r=16,                                        <span class="c"># o rank</span>
+    lora_alpha=32,                               <span class="c"># fator de escala do caminho novo</span>
+    task_type=TaskType.CAUSAL_LM,                <span class="c"># um LLM que prevê o próximo token</span>
+    <span class="c"># target_modules=[&quot;q_proj&quot;, &quot;v_proj&quot;, ...]   # opcional: as linear layers que recebem LoRA</span>
+)
+
+model = get_peft_model(model, peft_config)       <span class="c"># congela o modelo e junta-lhe as matrizes LoRA</span>
+model.print_trainable_parameters()
+<span class="c"># trainable params: 3,686,400 || all params: 3,089,625,088 || trainable%: 0.1193</span></code></pre></div>
+  <p>A última linha é o resultado que o README mostra: dos 3 mil milhões de parâmetros, só 3,7 milhões são treináveis, cerca de 0,12%. Os outros estão congelados. A partir daqui o modelo treina-se como qualquer outro (o ciclo do Módulo 1), com os teus pares pergunta–resposta.</p>
+  <p>Depois do treino guarda-se só o LoRA. Para usar, carrega-se o modelo base e põe-se o LoRA guardado por cima.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Guardar o LoRA e voltar a carregá-lo</span><span class="code-note">baseado no README do PEFT</span><button type="button" class="copy" data-target="py-1">Copiar</button></div><pre><code id="py-1">model.save_pretrained(&quot;qwen2.5-3b-lora&quot;)                       <span class="c"># guarda só as matrizes LoRA, não o modelo inteiro</span>
+
+<span class="c"># mais tarde, para usar o modelo adaptado:</span>
+from transformers import AutoTokenizer
+from peft import PeftModel
+
+tokenizer = AutoTokenizer.from_pretrained(model_id)
+model = AutoModelForCausalLM.from_pretrained(model_id, device_map=&quot;auto&quot;)    <span class="c"># o modelo base, igual para todos</span>
+model = PeftModel.from_pretrained(model, &quot;qwen2.5-3b-lora&quot;)                  <span class="c"># + o LoRA deste domínio</span>
+
+inputs = tokenizer(&quot;What is the refund policy?&quot;, return_tensors=&quot;pt&quot;)
+outputs = model.generate(**inputs.to(model.device), max_new_tokens=50)
+print(tokenizer.decode(outputs[0], skip_special_tokens=True))</code></pre></div>
+</section>
+<section id="prompt">
+  <h2><span class="n">04</span>Prompt engineering</h2>
+  <p class="tldr">Não se treina nada. Muda-se o texto que o modelo recebe: instruções, exemplos e, no limite, os próprios documentos.</p>
+  <p><b>Onde estamos:</b> o fine-tuning mudou o modelo. A segunda forma de adaptar não lhe toca: os weights ficam tal como vieram.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 164" style="min-width:820px;" role="img" aria-label="Sem prompt engineering a prompt vai direta ao LLM; com prompt engineering é transformada antes">
+      <defs><marker id="f7n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f7h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <text class="s" x="16" y="37">Sem prompt engineering</text>
+      <rect class="box" x="220" y="14" width="110" height="38" rx="8"/>
+      <text class="b" x="275" y="37.5" text-anchor="middle">Prompt</text>
+      <path class="edge" d="M330 33L756 33" marker-end="url(#f7n)"/>
+      <rect class="box" x="758" y="14" width="70" height="38" rx="8"/>
+      <text class="b" x="793" y="37.5" text-anchor="middle">LLM</text>
+      <path class="edge" d="M828 33L862 33" marker-end="url(#f7n)"/>
+      <rect class="box" x="864" y="14" width="120" height="38" rx="8"/>
+      <text class="b" x="924" y="37.5" text-anchor="middle">Response</text>
+      <text class="s" x="16" y="127">Com prompt engineering</text>
+      <rect class="box" x="220" y="104" width="110" height="40" rx="8"/>
+      <text class="b" x="275" y="128.5" text-anchor="middle">Prompt</text>
+      <path class="edge" d="M330 124L364 124" marker-end="url(#f7n)"/>
+      <rect class="acc" x="366" y="104" width="170" height="40" rx="8"/>
+      <text class="b" x="451" y="128.5" text-anchor="middle">Prompt engineering</text>
+      <path class="edge" d="M536 124L570 124" marker-end="url(#f7n)"/>
+      <rect class="box" x="572" y="104" width="150" height="40" rx="8"/>
+      <text class="b" x="647" y="128.5" text-anchor="middle">Engineered prompt</text>
+      <path class="edge" d="M722 124L756 124" marker-end="url(#f7n)"/>
+      <rect class="box" x="758" y="104" width="70" height="40" rx="8"/>
+      <text class="b" x="793" y="128.5" text-anchor="middle">LLM</text>
+      <path class="edge" d="M828 124L862 124" marker-end="url(#f7n)"/>
+      <rect class="box" x="864" y="104" width="120" height="40" rx="8"/>
+      <text class="b" x="924" y="128.5" text-anchor="middle">Response</text>
+    </svg>
+    </div>
+    <figcaption>Prompt engineering é um passo antes do LLM. O modelo é exatamente o mesmo nas duas linhas.</figcaption>
+  </figure>
+  <p>Prompt engineering é desenhar a prompt para tirar do LLM o output que queremos. Na prática: em vez de enviar ao LLM a prompt original do utilizador, envia-se uma prompt modificada, com mais substância. Como o modelo não muda, experimenta-se e corrige-se em segundos, sem treino e sem GPUs.</p>
+  <h3 class="step">Uma prompt tem dois componentes</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 214" style="min-width:623px;max-width:760px;" role="img" aria-label="Uma prompt tem dois componentes: a system prompt, escondida, e a user prompt, visível">
+      <defs><marker id="f8n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f8a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f8h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <text class="s" x="16" y="66">escondida do</text>
+      <text class="s" x="16" y="82">utilizador final</text>
+      <rect class="acc" x="150" y="14" width="300" height="122" rx="8"/>
+      <text class="b" x="300" y="38" text-anchor="middle">System prompt</text>
+      <text class="s" x="300" y="60" text-anchor="middle">papel (role)</text>
+      <text class="s" x="300" y="76" text-anchor="middle">instruções</text>
+      <text class="s" x="300" y="92" text-anchor="middle">CoT</text>
+      <text class="s" x="300" y="108" text-anchor="middle">exemplos few-shot</text>
+      <text class="s" x="16" y="168">visível: o que o</text>
+      <text class="s" x="16" y="184">utilizador escreve</text>
+      <rect class="box" x="150" y="152" width="300" height="48" rx="8"/>
+      <text class="b" x="300" y="172.5" text-anchor="middle">User prompt</text>
+      <text class="s" x="300" y="188.5" text-anchor="middle">{query}</text>
+      <rect class="box" x="590" y="78" width="120" height="60" rx="8"/>
+      <text class="b" x="650" y="112.5" text-anchor="middle">LLM</text>
+      <path class="edge" d="M450 75H520V108H588" marker-end="url(#f8n)"/>
+      <path class="edge" d="M450 176H520V108"/>
+    </svg>
+    </div>
+    <figcaption>As técnicas de prompt engineering (papel, instruções, CoT, exemplos) vão para a system prompt. A pergunta do utilizador entra à parte.</figcaption>
+  </figure>
+  <p>A <b>system prompt</b> é um conjunto de instruções que o LLM tem sempre em conta antes de qualquer pergunta. Está escondida do utilizador final (não do modelo). A <b>user prompt</b> é a parte visível, o que o utilizador escreve. As técnicas que se seguem (papel, instruções, CoT, exemplos) vão normalmente para a system prompt, e a pergunta do utilizador entra à parte.</p>
+  <p>Escondida não quer dizer secreta: há utilizadores que conseguem levar o modelo a revelá-la, por isso não se põem lá passwords nem chaves.</p>
+  <h3 class="step">As técnicas</h3>
+  <p>O instrutor lista seis: few-shot, zero-shot, chain-of-thought (CoT), role-specific, user-context e algorithmic prompt optimization. As três primeiras são as mais usadas. Os blocos seguintes são exemplos de prompts (texto que se envia ao modelo), não são código.</p>
+  <h4 class="substep">Few-shot prompting</h4>
+  <p>Mostrar ao LLM <b>exemplos</b> do output que queremos, por exemplo o histórico de uma conversa de perguntas e respostas. O modelo continua o padrão. Os weights não mudam e os exemplos só existem neste pedido. Isto funciona pela razão do Módulo 1: o modelo prevê o próximo token, e com exemplos no input o próximo token mais provável passa a ser o que segue o padrão. Cada exemplo é um “shot”.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">Few-shot</span><button type="button" class="copy" data-target="py-2">Copiar</button></div><pre><code id="py-2">Q: What is the capital of France?
+A: Paris.
+
+Q: What is the capital of Japan?
+A: Tokyo.
+
+Q: What is the capital of Portugal?
+A:</code></pre></div>
+  <h4 class="substep">Zero-shot prompting</h4>
+  <p>Sem exemplos: só a instrução e o formato em que o output deve vir. “Zero” quer dizer zero exemplos, não zero instruções. Os modelos atuais seguem instruções bem (é para isso que serve o post-training do Módulo 1), por isso zero-shot já resolve muita coisa.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">Zero-shot</span><button type="button" class="copy" data-target="py-3">Copiar</button></div><pre><code id="py-3">What is ML? Return the answer in JSON format, like {&quot;A&quot;: &lt;answer&gt;}</code></pre></div>
+  <h4 class="substep">Chain-of-thought (CoT) prompting</h4>
+  <p>No few-shot os exemplos mostram a estrutura da <b>resposta</b>. No CoT os exemplos mostram a estrutura do <b>raciocínio</b>: cada exemplo inclui os passos, um a um, antes da resposta final. Funciona porque o modelo escreve um token de cada vez e cada token novo passa a fazer parte do input (Módulo 1, secção 07): os resultados intermédios ficam escritos e os tokens seguintes apoiam-se neles. Sem os passos, a conta inteira teria de sair de uma vez.</p>
+  <p>O paper do CoT (Wei et al., 2022) observa que isto é uma capacidade que emerge com a escala e só ajuda a partir de cerca de 100 mil milhões de parâmetros. Em modelos pequenos não se espera que funcione.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">CoT com um exemplo (few-shot CoT)</span><button type="button" class="copy" data-target="py-4">Copiar</button></div><pre><code id="py-4">Q: A shop had 12 boxes. It sold 5 and then received 8 more. How many boxes does it have now?
+A: The shop started with 12 boxes. After selling 5 it had 12 - 5 = 7. After receiving 8 more it had 7 + 8 = 15. The answer is 15.
+
+Q: An order has 2 items that cost 20 dollars each, plus 5 dollars for shipping. What is the total?
+A:</code></pre></div>
+  <h4 class="substep">CoT sem exemplos: “Let&#x27;s think step by step”</h4>
+  <p>O paper de Kojima et al. (2022) mostra que nem são precisos exemplos: basta fazer a pergunta e acrescentar “Let's think step by step”. Chama-se zero-shot CoT. É a versão mais barata, uma frase em vez de vários exemplos escritos à mão. Os modelos “raciocinadores” mais recentes já fazem isto sozinhos, e com esses a frase costuma ser redundante.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">Zero-shot CoT</span><button type="button" class="copy" data-target="py-5">Copiar</button></div><pre><code id="py-5">A customer bought 4 items at 15 dollars each and returned half of them. How much money is refunded?
+Let&#x27;s think step by step.</code></pre></div>
+  <h4 class="substep">Role-specific prompting</h4>
+  <p>Atribuir um <b>papel</b> ao LLM antes da pergunta. O papel muda o tom, o vocabulário e o nível de detalhe, porque empurra o modelo para o tipo de texto que alguém nesse papel escreveria.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">Role-specific</span><button type="button" class="copy" data-target="py-6">Copiar</button></div><pre><code id="py-6">System prompt:  You are a customer support agent at an online store. Be brief and polite.
+User prompt:    My package is late. What should I do?</code></pre></div>
+  <h4 class="substep">User-context prompting</h4>
+  <p>Juntar à prompt informação sobre <b>quem pergunta</b>: língua, localização, data atual, plano contratado. A resposta pode então ser personalizada. A data é um bom exemplo: o modelo não sabe que dia é hoje, porque os weights ficaram fixos no fim do treino.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">User-context</span><button type="button" class="copy" data-target="py-7">Copiar</button></div><pre><code id="py-7">System prompt:  You are a customer support agent at an online store.
+                Use the following user profile to personalize the answer.
+                - Language: Portuguese
+                - Location: Lisbon, Portugal
+                - Current date: 2026-11-29
+User prompt:    When will my order arrive if I buy today?</code></pre></div>
+  <p>A sexta técnica, algorithmic prompt optimization, é procurar a melhor prompt por algoritmo: experimentam-se variantes automaticamente e fica-se com a que dá melhores resultados num conjunto de testes. Mais exemplos de todas as técnicas, no guia que o instrutor indica: <a href="https://www.promptingguide.ai/">promptingguide.ai</a>.</p>
+  <h3 class="step">Prompt engineering no chatbot de suporte</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 250" style="min-width:820px;" role="img" aria-label="Chatbot de suporte com prompt engineering: a caixa cola todos os documentos da organização à pergunta">
+      <defs><marker id="f9n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f9h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="box" x="16" y="97" width="200" height="56" rx="8"/>
+      <text x="116" y="121.5" text-anchor="middle">“What is the refund policy?”</text>
+      <text class="s" x="116" y="137.5" text-anchor="middle">pergunta</text>
+      <path class="edge" d="M216 125L244 125" marker-end="url(#f9n)"/>
+      <rect class="acc" x="246" y="97" width="150" height="56" rx="8"/>
+      <text class="b" x="321" y="129.5" text-anchor="middle">Prompt engineering</text>
+      <path class="edge" d="M396 125L424 125" marker-end="url(#f9n)"/>
+      <rect class="box" x="426" y="16" width="330" height="218" rx="8"/>
+      <text class="m" x="442" y="42">Read the following documents and</text>
+      <text class="m" x="442" y="58">respond to the question.</text>
+      <text class="m ta" x="442" y="86">[text from document 1]</text>
+      <text class="m ta" x="442" y="102">[text from document 2]</text>
+      <text class="m ta" x="442" y="118">...</text>
+      <text class="m ta" x="442" y="134">[text from document N]</text>
+      <text class="m" x="442" y="166">Question: What is the refund policy?</text>
+      <text class="s" x="591" y="218" text-anchor="middle">a prompt que o LLM recebe</text>
+      <path class="edge" d="M756 125L784 125" marker-end="url(#f9n)"/>
+      <rect class="box" x="786" y="97" width="70" height="56" rx="8"/>
+      <text class="b" x="821" y="129.5" text-anchor="middle">LLM</text>
+      <path class="edge" d="M856 125L884 125" marker-end="url(#f9n)"/>
+      <rect class="acc" x="886" y="85" width="100" height="80" rx="8"/>
+      <text class="b" x="936" y="113.5" text-anchor="middle">Resposta</text>
+      <text class="s" x="936" y="129.5" text-anchor="middle">específica</text>
+      <text class="s" x="936" y="145.5" text-anchor="middle">(30 dias)</text>
+    </svg>
+    </div>
+    <figcaption>O mesmo caso do fine-tuning, pelo caminho oposto: o conhecimento não está nos weights, vai na prompt em cada pedido.</figcaption>
+  </figure>
+  <p>As técnicas de cima melhoram a forma da resposta, mas o modelo continua sem saber nada da loja. Para o adaptar ao domínio só com prompt engineering, a caixa cola os <b>documentos da organização</b> à frente da pergunta, com uma instrução para os ler e responder. O LLM responde a partir do que acabou de ler.</p>
+  <p>A resposta passa a ser a da empresa, sem treino nenhum. É o caminho oposto ao do fine-tuning: lá o conhecimento ficou nos weights, aqui vai na prompt, em cada pedido. Para atualizar a política de reembolso basta editar o documento.</p>
+  <h3 class="step">O limite: muitos documentos</h3>
+  <p>O custo é que os documentos vão em <b>todos</b> os pedidos, e a prompt tem de caber na <b>context window</b> (o número máximo de tokens que o modelo consegue ler de uma vez). Com poucos documentos pequenos não há problema. Mas uma empresa com 1000 documentos de 2000 tokens cada tem 2 milhões de tokens: não cabe na context window da maioria dos modelos, e mesmo que coubesse estarias a processar, e a pagar, esses tokens todos em cada pergunta.</p>
+  <p>Conclusão do instrutor: se a base de documentos não for demasiado grande, o prompt engineering é uma boa solução. Quando é grande, o problema é pôr <b>todos</b> os documentos na prompt. A ideia que se segue é pôr só os que interessam para aquela pergunta. É o RAG.</p>
+</section>
+<section id="rag">
+  <h2><span class="n">05</span>RAG: a ideia</h2>
+  <p class="tldr">Em vez de pôr todos os documentos na prompt, procurar só os relevantes para a pergunta (Retrieval) e gerar a resposta com eles (Generation).</p>
+  <p><b>Onde estamos:</b> o prompt engineering resolve o problema enquanto os documentos couberem na prompt. O RAG (Retrieval-Augmented Generation) é a terceira forma de adaptar, e nasce desse limite: olha para a pergunta, <b>procura apenas os documentos relevantes</b> e só esses vão para a prompt. Assim nunca se chega ao limite da context window.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 326" style="min-width:820px;" role="img" aria-label="RAG: a pergunta vai ao Retrieval, que procura na base de documentos, e ao Generation, que responde com o que foi recuperado">
+      <defs><marker id="f10n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f10h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="frame" x="380" y="12" width="260" height="56" rx="8"/>
+      <text class="b" x="510" y="36" text-anchor="middle">Document database</text>
+      <text class="s" x="510" y="53" text-anchor="middle">PDFs, imagens, HTMLs, ...</text>
+      <path class="edge" d="M510 72L510 104" marker-start="url(#f10n)" marker-end="url(#f10n)"/>
+      <rect class="acc" x="430" y="106" width="160" height="50" rx="8"/>
+      <text class="b" x="510" y="135.5" text-anchor="middle">Retrieval</text>
+      <path class="edge-acc" d="M510 156L510 246" marker-end="url(#f10a)"/>
+      <rect class="frame" x="540" y="168" width="150" height="66" rx="8"/>
+      <text class="m" x="556" y="188">[retrieved 1]</text>
+      <text class="m" x="556" y="204">...</text>
+      <text class="m" x="556" y="220">[retrieved k]</text>
+      <rect class="hot" x="430" y="248" width="160" height="50" rx="8"/>
+      <text class="b" x="510" y="277.5" text-anchor="middle">Generation</text>
+      <rect class="box" x="40" y="248" width="250" height="50" rx="8"/>
+      <text x="165" y="277.5" text-anchor="middle">“What is the refund policy?”</text>
+      <path class="edge" d="M290 273L428 273" marker-end="url(#f10n)"/>
+      <path class="edge" d="M360 273V131H428" marker-end="url(#f10n)"/>
+      <path class="edge" d="M590 273L650 273" marker-end="url(#f10n)"/>
+      <rect class="acc" x="652" y="240" width="332" height="66" rx="8"/>
+      <text x="818" y="269.5" text-anchor="middle">You can return items for any reason</text>
+      <text x="818" y="285.5" text-anchor="middle">within 30 days of your purchase</text>
+    </svg>
+    </div>
+    <figcaption>RAG. A pergunta vai para dois sítios: o Retrieval usa-a para escolher os k pedaços relevantes, e o Generation responde-lhe com esses pedaços.</figcaption>
+  </figure>
+  <p>O nome diz as duas metades. O <b>Retrieval</b> vai buscar à base de documentos os k pedaços mais relevantes para a pergunta (k é um número pequeno que tu escolhes, por exemplo 3). O <b>Generation</b> recebe a pergunta e esses k pedaços, e gera a resposta.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 190" style="min-width:820px;" role="img" aria-label="Dois momentos: construir o índice antes, e pesquisar no índice em cada pergunta">
+      <defs><marker id="f11n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f11h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="zone" x="16" y="12" width="476" height="166" rx="10"/>
+      <text class="zt" x="30" y="34">1 · CONSTRUIR O ÍNDICE (ANTES)</text>
+      <rect class="frame" x="36" y="72" width="140" height="60" rx="8"/>
+      <text class="b" x="106" y="98" text-anchor="middle">Documentos</text>
+      <text class="s" x="106" y="115" text-anchor="middle">PDFs, HTMLs, ...</text>
+      <path class="edge" d="M176 102L208 102" marker-end="url(#f11n)"/>
+      <rect class="acc" x="210" y="72" width="120" height="60" rx="8"/>
+      <text class="b" x="270" y="106.5" text-anchor="middle">Build index</text>
+      <path class="edge" d="M330 102L362 102" marker-end="url(#f11n)"/>
+      <rect class="hot" x="364" y="72" width="108" height="60" rx="16"/>
+      <text class="b" x="418" y="106.5" text-anchor="middle">Index</text>
+      <rect class="zone" x="508" y="12" width="476" height="166" rx="10"/>
+      <text class="zt" x="522" y="34">2 · PESQUISAR (EM CADA PERGUNTA)</text>
+      <rect class="box" x="524" y="48" width="190" height="44" rx="8"/>
+      <text class="s" x="619" y="74.5" text-anchor="middle">“What is the refund policy?”</text>
+      <path class="edge" d="M714 70L742 70" marker-end="url(#f11n)"/>
+      <rect class="acc" x="744" y="48" width="96" height="44" rx="8"/>
+      <text class="b" x="792" y="74.5" text-anchor="middle">Search</text>
+      <path class="edge" d="M840 70L868 70" marker-end="url(#f11n)"/>
+      <rect class="frame" x="870" y="40" width="100" height="60" rx="8"/>
+      <text class="m" x="882" y="60">retrieved 1</text>
+      <text class="m" x="882" y="74">...</text>
+      <text class="m" x="882" y="88">retrieved k</text>
+      <path class="edge" d="M792 96L792 118" marker-start="url(#f11n)" marker-end="url(#f11n)"/>
+      <rect class="hot" x="744" y="120" width="96" height="44" rx="16"/>
+      <text class="b" x="792" y="146.5" text-anchor="middle">Index</text>
+    </svg>
+    </div>
+    <figcaption>O Retrieval tem dois momentos. O índice constrói-se uma vez, antes das perguntas. A pesquisa corre em cada pergunta e é rápida porque o índice já existe.</figcaption>
+  </figure>
+  <p>Para procurar depressa, o Retrieval precisa de um <b>índice de procura</b>: uma estrutura preparada de antemão, como o índice de um livro. Isto dá dois momentos. Primeiro constrói-se o índice a partir dos documentos, uma vez (secção 06). Depois, em cada pergunta, pesquisa-se no índice (secção 07). Com os pedaços recuperados na mão, gera-se a resposta (secção 08).</p>
+  <p>Em relação às outras duas técnicas: como no fine-tuning, há trabalho feito antes dos pedidos, mas os weights não mudam. Como no prompt engineering, o conhecimento vai na prompt, mas só os k pedaços que interessam. Quando um documento muda, atualiza-se o índice, sem treinar nada.</p>
+</section>
+<section id="indice">
+  <h2><span class="n">06</span>Retrieval · construir o índice</h2>
+  <p class="tldr">Feito uma vez, antes das perguntas, em três passos: document parsing, document chunking e indexing.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 96" style="min-width:623px;max-width:760px;" role="img" aria-label="Build index é igual a document parsing mais document chunking mais indexing">
+      <defs><marker id="f12n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f12a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f12h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="acc" x="16" y="24" width="130" height="48" rx="8"/>
+      <text class="b" x="81" y="52.5" text-anchor="middle">Build index</text>
+      <text class="b" x="166" y="53" text-anchor="middle">=</text>
+      <rect class="box" x="186" y="24" width="170" height="48" rx="8"/>
+      <text class="b" x="271" y="44.5" text-anchor="middle">Document parsing</text>
+      <text class="s" x="271" y="60.5" text-anchor="middle">1 · documento → texto</text>
+      <text class="b" x="376" y="53" text-anchor="middle">+</text>
+      <rect class="box" x="396" y="24" width="170" height="48" rx="8"/>
+      <text class="b" x="481" y="44.5" text-anchor="middle">Document chunking</text>
+      <text class="s" x="481" y="60.5" text-anchor="middle">2 · texto → pedaços</text>
+      <text class="b" x="586" y="53" text-anchor="middle">+</text>
+      <rect class="box" x="606" y="24" width="140" height="48" rx="8"/>
+      <text class="b" x="676" y="44.5" text-anchor="middle">Indexing</text>
+      <text class="s" x="676" y="60.5" text-anchor="middle">3 · pedaços → índice</text>
+    </svg>
+    </div>
+    <figcaption>Os três passos para construir o índice.</figcaption>
+  </figure>
+  <p><b>Onde estamos:</b> temos os documentos da empresa (PDFs, HTMLs, imagens). No fim desta secção temos um índice pronto a ser pesquisado.</p>
+  <h3 class="step">Passo 1 · Document parsing</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 246" style="min-width:820px;" role="img" aria-label="Document parsing: deteção de layout, extração de texto com OCR e output estruturado">
+      <defs><marker id="f13n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f13a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f13h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="box" x="20" y="20" width="150" height="190" rx="8"/>
+      <path class="faint" d="M36 44H154"/>
+      <path class="faint" d="M36 62H132"/>
+      <path class="faint" d="M36 80H110"/>
+      <path class="faint" d="M36 98H154"/>
+      <path class="faint" d="M36 116H132"/>
+      <path class="faint" d="M36 134H110"/>
+      <path class="faint" d="M36 152H154"/>
+      <path class="faint" d="M36 170H132"/>
+      <path class="faint" d="M36 188H110"/>
+      <text class="s" x="95" y="230" text-anchor="middle">PDF (página 1)</text>
+      <path class="edge" d="M170 115L298 115" marker-end="url(#f13n)"/>
+      <text class="s" x="234" y="105" text-anchor="middle">Layout detection</text>
+      <rect class="box" x="300" y="20" width="170" height="190" rx="8"/>
+      <rect class="acc" x="312" y="30" width="146" height="22" rx="4"/>
+      <text class="s" x="385" y="45.5" text-anchor="middle">Title</text>
+      <rect class="box" x="312" y="58" width="70" height="46" rx="4"/>
+      <text class="s" x="347" y="85.5" text-anchor="middle">Text</text>
+      <rect class="hot" x="388" y="58" width="70" height="62" rx="4"/>
+      <text class="s" x="423" y="93.5" text-anchor="middle">Figure</text>
+      <rect class="box" x="312" y="110" width="70" height="42" rx="4"/>
+      <text class="s" x="347" y="135.5" text-anchor="middle">Text</text>
+      <rect class="box" x="388" y="126" width="70" height="26" rx="4"/>
+      <text class="s" x="423" y="143.5" text-anchor="middle">Text</text>
+      <rect class="acc" x="312" y="158" width="90" height="20" rx="4"/>
+      <text class="s" x="357" y="172.5" text-anchor="middle">Title</text>
+      <rect class="box" x="312" y="183" width="146" height="20" rx="4"/>
+      <text class="s" x="385" y="197.5" text-anchor="middle">Text</text>
+      <text class="s" x="385" y="230" text-anchor="middle">Layout</text>
+      <path class="edge" d="M470 115L558 115" marker-end="url(#f13n)"/>
+      <text class="s" x="514" y="105" text-anchor="middle">OCR</text>
+      <rect class="frame" x="560" y="54" width="210" height="122" rx="8"/>
+      <text class="m" x="576" y="80">[ textblock 1,</text>
+      <text class="m" x="576" y="102">  textblock 2,</text>
+      <text class="m" x="576" y="124">  coordinate 2, ...,</text>
+      <text class="m" x="576" y="146">  textblock N ]</text>
+      <text class="s" x="665" y="196" text-anchor="middle">Structured output</text>
+      <text x="806" y="96">1 · Layout detection</text>
+      <text x="806" y="120">2 · Text extraction</text>
+      <text x="806" y="144">3 · Structured output</text>
+    </svg>
+    </div>
+    <figcaption>Document parsing. Primeiro percebe-se onde está cada coisa na página, depois extrai-se o texto de cada bloco, e no fim tudo sai numa estrutura (array, JSON).</figcaption>
+  </figure>
+  <p>O LLM não lê PDFs nem imagens: lê texto. O parsing extrai a informação de cada documento e põe-na em texto. Num PDF isto é menos simples do que parece, porque um PDF não sabe o que é um título ou um parágrafo: é uma página com coisas em certas posições. Daí os três passos da figura: detetar o layout (onde está o título, o texto, as figuras), extrair o texto de cada bloco, e devolver tudo numa estrutura (array, JSON).</p>
+  <p>Há dois métodos. <b>Rule-based</b>: regras fixas, que funcionam quando o texto já está dentro do ficheiro (um PDF digital, as tags de um HTML). <b>AI-based</b>, o mais usado hoje: modelos que olham para a página como uma imagem, detetam o layout e leem o texto com OCR (Optical Character Recognition: passar a imagem de um texto para texto). É o que serve para documentos digitalizados.</p>
+  <p>O instrutor indica duas bibliotecas. O <a href="https://github.com/ispras/dedoc">dedoc</a> converte vários formatos (PDF, DOCX, HTML, imagens) para um output unificado. Dás-lhe o caminho do ficheiro e ele devolve o conteúdo já organizado: a estrutura do documento em árvore (títulos, parágrafos, listas), as tabelas e os metadados.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Parsing com o dedoc</span><span class="code-note">baseado no tutorial de utilização do dedoc</span><button type="button" class="copy" data-target="py-8">Copiar</button></div><pre><code id="py-8">from dedoc import DedocManager
+
+manager = DedocManager()
+result = manager.parse(file_path=&quot;refund_policy.pdf&quot;)     <span class="c"># deteta o tipo de ficheiro e extrai o conteúdo</span>
+
+print(result.metadata)                 <span class="c"># dados sobre o ficheiro</span>
+print(result.content.structure)        <span class="c"># a árvore do documento: títulos, parágrafos, listas</span>
+print(result.content.tables)           <span class="c"># as tabelas encontradas</span>
+
+document = result.to_api_schema().model_dump()            <span class="c"># tudo num dicionário: é o structured output</span></code></pre></div>
+  <p>O <a href="https://github.com/Layout-Parser/layout-parser">Layout Parser</a> é a versão AI-based, e o exemplo do seu README são exatamente os três passos da figura: um modelo de deep learning deteta os blocos da página, e um agente de OCR lê o texto de cada bloco.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Parsing AI-based com o Layout Parser</span><span class="code-note">baseado no README do Layout Parser</span><button type="button" class="copy" data-target="py-9">Copiar</button></div><pre><code id="py-9"><span class="c"># pip install layoutparser &quot;layoutparser[layoutmodels]&quot; &quot;layoutparser[ocr]&quot;</span>
+import layoutparser as lp
+import numpy as np
+from PIL import Image
+
+image = np.array(Image.open(&quot;pagina_digitalizada.png&quot;).convert(&quot;RGB&quot;))   <span class="c"># uma página, como imagem</span>
+
+model = lp.AutoLayoutModel(&quot;lp://EfficientDete/PubLayNet&quot;)
+layout = model.detect(image)                               <span class="c"># 1. layout detection: os blocos da página</span>
+
+ocr_agent = lp.TesseractAgent()
+for layout_region in layout:
+    image_segment = layout_region.crop(image)              <span class="c"># recorta o bloco</span>
+    text = ocr_agent.detect(image_segment)                 <span class="c"># 2. text extraction (OCR)</span>
+    print(layout_region.type, &quot;-&gt;&quot;, text)                  <span class="c"># 3. structured output: tipo do bloco + texto</span></code></pre></div>
+  <h3 class="step">Passo 2 · Document chunking</h3>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 170" style="min-width:820px;" role="img" aria-label="Document chunking: um documento longo é partido em pedaços mais pequenos com sobreposição">
+      <defs><marker id="f14n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f14a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f14h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="box" x="24" y="34" width="130" height="108" rx="8"/>
+      <text class="b" x="89" y="76.5" text-anchor="middle">Documento</text>
+      <text class="s" x="89" y="92.5" text-anchor="middle">um livro,</text>
+      <text class="s" x="89" y="108.5" text-anchor="middle">um relatório</text>
+      <path class="edge" d="M154 88L238 88" marker-end="url(#f14n)"/>
+      <text class="s" x="196" y="78" text-anchor="middle">chunking</text>
+      <rect class="zone" x="250" y="34" width="700" height="26" rx="5"/>
+      <text class="s" x="262" y="52">texto do documento</text>
+      <rect class="hot" x="420" y="34" width="30" height="26" rx="0"/>
+      <rect class="hot" x="590" y="34" width="30" height="26" rx="0"/>
+      <rect class="hot" x="760" y="34" width="30" height="26" rx="0"/>
+      <text class="s th" x="435" y="24" text-anchor="middle">overlap</text>
+      <text class="s th" x="605" y="24" text-anchor="middle">overlap</text>
+      <text class="s th" x="775" y="24" text-anchor="middle">overlap</text>
+      <rect class="acc" x="250" y="80" width="200" height="28" rx="5"/>
+      <text class="b" x="350" y="98.5" text-anchor="middle">chunk 1</text>
+      <rect class="acc" x="420" y="116" width="200" height="28" rx="5"/>
+      <text class="b" x="520" y="134.5" text-anchor="middle">chunk 2</text>
+      <rect class="acc" x="590" y="80" width="200" height="28" rx="5"/>
+      <text class="b" x="690" y="98.5" text-anchor="middle">chunk 3</text>
+      <rect class="acc" x="760" y="116" width="190" height="28" rx="5"/>
+      <text class="b" x="855" y="134.5" text-anchor="middle">chunk 4</text>
+    </svg>
+    </div>
+    <figcaption>Chunking com overlap: o fim de cada chunk repete-se no início do seguinte, para uma ideia que caia na fronteira aparecer inteira em pelo menos um deles.</figcaption>
+  </figure>
+  <p>Temos o texto de cada documento. Um documento inteiro é uma unidade grande demais para recuperar: um livro ou um relatório pode nem caber na context window, e mesmo que caiba traz muita coisa que não interessa à pergunta. O chunking parte cada documento em pedaços mais pequenos, os <b>chunks</b>. A pesquisa passa a devolver chunks, não documentos, o que a torna mais precisa e gasta menos tokens.</p>
+  <p>Há três métodos:</p>
+  <div class="tbl"><table><thead><tr><th>Método</th><th>Como divide</th><th>O que tem de bom ou de mau</th></tr></thead><tbody>
+    <tr><td><b>Length-based</b></td><td>Em pedaços de um tamanho fixo</td><td>Simples, mas pode cortar a meio de uma frase</td></tr>
+    <tr><td><b>Regular expression-based</b></td><td>Com regex, na pontuação (pontos finais, pontos de interrogação)</td><td>Respeita as frases, mas não percebe o significado do texto</td></tr>
+    <tr class="star"><td><b>HTML / Markdown splitters</b></td><td>Nas fronteiras dos elementos: cabeçalhos, listas, blocos de código</td><td>O mais usado. Útil em documentos com estrutura (PDFs, HTMLs)</td></tr>
+  </tbody></table></div>
+  <p>A biblioteca que o instrutor indica são os <a href="https://reference.langchain.com/python/langchain-text-splitters">text splitters do LangChain</a>. Os dois exemplos seguintes usam-na.</p>
+  <h4 class="substep">Por tamanho, com o RecursiveCharacterTextSplitter</h4>
+  <p>É o splitter que o instrutor usa no código do chatbot, e o que a documentação do LangChain recomenda para texto genérico. Corta por tamanho, mas escolhe onde cortar: tenta primeiro nos parágrafos, depois nas quebras de linha, depois nos espaços, e só em último caso a meio de uma palavra. Assim mantém juntos os parágrafos e as frases sempre que cabem no chunk, o que atenua o defeito do corte por tamanho simples (partir a meio de frases).</p>
+  <p>O <code>chunk_size</code> é o tamanho máximo de cada chunk e o <code>chunk_overlap</code> é quanto do fim de um chunk se repete no início do seguinte, os dois em caracteres. Os valores são pequenos de propósito, para se ver o efeito (o slide do instrutor usa 35 e 10). No output, repara nas palavras repetidas entre chunks vizinhos: é o overlap.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Chunking por tamanho</span><span class="code-note">baseado na documentação do LangChain</span><button type="button" class="copy" data-target="py-10">Copiar</button></div><pre><code id="py-10"><span class="c"># pip install langchain-text-splitters</span>
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+text = (&quot;You can return items for any reason within 30 days of your purchase. &quot;
+        &quot;After 30 days, you may get a store credit instead of a refund. &quot;
+        &quot;Items should not be used and must be sent back in the original packaging.&quot;)
+
+text_splitter = RecursiveCharacterTextSplitter(
+    chunk_size=100,           <span class="c"># tamanho máximo de cada chunk, em caracteres</span>
+    chunk_overlap=20,         <span class="c"># quanto do fim de um chunk se repete no início do seguinte</span>
+    length_function=len,
+    is_separator_regex=False,
+)
+for chunk in text_splitter.split_text(text):
+    print(repr(chunk))</code></pre></div>
+  <h4 class="substep">Markdown splitter</h4>
+  <p>Quando o documento tem estrutura, corta-se nos cabeçalhos: cada chunk é uma secção inteira sobre um só assunto. O splitter tira os cabeçalhos do texto e devolve-os à parte, em <code>metadata</code>, para cada chunk saber a que documento e secção pertence.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Por cabeçalhos, com o MarkdownHeaderTextSplitter</span><span class="code-note">baseado na documentação do LangChain</span><button type="button" class="copy" data-target="py-11">Copiar</button></div><pre><code id="py-11">from langchain_text_splitters import MarkdownHeaderTextSplitter
+
+markdown_document = &quot;&quot;&quot;# Refund policy
+
+## Returns
+You can return items for any reason within 30 days of your purchase.
+
+## After 30 days
+After 30 days, you may get a store credit instead of a refund.
+
+## Item condition
+Items should not be used and must be sent back in the original packaging.
+&quot;&quot;&quot;
+
+headers_to_split_on = [(&quot;#&quot;, &quot;Header 1&quot;), (&quot;##&quot;, &quot;Header 2&quot;)]
+markdown_splitter = MarkdownHeaderTextSplitter(headers_to_split_on)
+md_header_splits = markdown_splitter.split_text(markdown_document)
+
+for doc in md_header_splits:
+    print(doc.metadata, &quot;-&gt;&quot;, doc.page_content)
+<span class="c"># {&#x27;Header 1&#x27;: &#x27;Refund policy&#x27;, &#x27;Header 2&#x27;: &#x27;Returns&#x27;} -&gt; You can return items for any reason within 30 days of your purchase.</span>
+<span class="c"># ...</span>
+
+chunks = [doc.page_content for doc in md_header_splits]    <span class="c"># os 3 chunks de texto, usados nos exemplos seguintes</span></code></pre></div>
+  <p>O tamanho dos chunks é um compromisso. Pequenos demais, perdem contexto (“30 dias” sem dizer de quê). Grandes demais, trazem coisas irrelevantes e a pesquisa fica menos precisa. <code>chunk_size</code> e <code>chunk_overlap</code> são hiperparâmetros: afinam-se testando.</p>
+  <h3 class="step">Passo 3 · Indexing</h3>
+  <p>Falta guardar os chunks numa estrutura de dados fácil de pesquisar: o índice. Há quatro métodos:</p>
+  <div class="tbl"><table><thead><tr><th>Método</th><th>Como pesquisa</th></tr></thead><tbody>
+    <tr><td>Keyword-based e full-text</td><td>Pelas palavras da pergunta. Rápido e simples, mas não percebe o significado</td></tr>
+    <tr><td>Knowledge graph-based</td><td>Por entidades e relações entre elas. Usado em alguns casos específicos</td></tr>
+    <tr class="star"><td><b>Vector-based</b></td><td>Pelo significado, com embeddings. É o mais usado</td></tr>
+  </tbody></table></div>
+  <h4 class="substep">Keyword-based e full-text</h4>
+  <p>A pesquisa faz-se com os termos da pergunta, exatos ou parciais. O índice é como o de um livro: para cada termo, a lista dos documentos onde aparece. Antes de entrar no índice o texto é pré-processado (minúsculas, palavras reduzidas à raiz): no exemplo do instrutor o texto diz “declared” e o termo no índice é “declare”. O Elasticsearch, que aparece no slide, é a ferramenta mais conhecida para isto.</p>
+  <div class="tbl"><table><thead><tr><th>Termo</th><th>Documentos que contêm o termo</th></tr></thead><tbody>
+    <tr><td>king</td><td class=num>1, 8, 23, 145</td></tr>
+    <tr><td>war</td><td class=num>1, 1278</td></tr>
+    <tr><td>declare</td><td class=num>1, 10, 33, 123, 45, 676, 788</td></tr>
+    <tr><td>actor</td><td class=num>44, 556, 887, 1200</td></tr>
+  </tbody></table></div>
+  <p>É rápido e simples, mas não percebe o significado da pergunta. Se o cliente escrever “How do I get my money back?”, nenhuma dessas palavras é “refund” nem “return”: a pesquisa por palavras não encontra a política de reembolso, apesar de a pergunta ser exatamente sobre isso. O índice por vectores resolve este problema.</p>
+  <h4 class="substep">Vector-based</h4>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 330" style="min-width:820px;" role="img" aria-label="Espaço de embeddings: chunks parecidos ficam perto; a pergunta fica perto dos chunks relevantes">
+      <defs><marker id="f15n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f15a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f15h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="zone" x="16" y="12" width="600" height="306" rx="10"/>
+      <text class="zt" x="30" y="34">O ESPAÇO DOS EMBEDDINGS · CADA PONTO É UM CHUNK</text>
+      <path class="edge-hot" d="M256 128L210 112"/>
+      <path class="edge-hot" d="M256 128L300 96"/>
+      <path class="edge-hot" d="M256 128L292 158"/>
+      <circle class="node-acc" cx="210" cy="112" r="6"/>
+      <text class="s" x="200" y="116" text-anchor="end">Returns</text>
+      <circle class="node-acc" cx="300" cy="96" r="6"/>
+      <text class="s" x="310" y="100">After 30 days</text>
+      <circle class="node-acc" cx="292" cy="158" r="6"/>
+      <text class="s" x="302" y="162">Refund timing</text>
+      <circle class="node" cx="176" cy="172" r="6"/>
+      <text class="s" x="166" y="176" text-anchor="end">Item condition</text>
+      <circle class="node" cx="452" cy="198" r="6"/>
+      <text class="s" x="462" y="202">Delivery time</text>
+      <circle class="node" cx="512" cy="160" r="6"/>
+      <text class="s" x="522" y="164">Shipping cost</text>
+      <circle class="node" cx="432" cy="252" r="6"/>
+      <text class="s" x="442" y="256">International orders</text>
+      <circle class="node" cx="520" cy="228" r="6"/>
+      <text class="s" x="530" y="232">Tracking</text>
+      <circle class="node" cx="110" cy="248" r="6"/>
+      <text class="s" x="120" y="252">Contact</text>
+      <circle class="node" cx="190" cy="278" r="6"/>
+      <text class="s" x="200" y="282">Opening hours</text>
+      <circle class="node" cx="96" cy="296" r="6"/>
+      <text class="s" x="106" y="300">Complaints</text>
+      <circle class="bar-hot" cx="256" cy="128" r="7"/>
+      <path class="faint" d="M256 66V118"/>
+      <text class="b th" x="256" y="58" text-anchor="middle">pergunta: “How do I get my money back?”</text>
+      <rect class="zone" x="632" y="12" width="352" height="306" rx="10"/>
+      <text class="zt" x="646" y="34">WORD2VEC · DIREÇÕES COM SIGNIFICADO</text>
+      <path class="edge-acc" d="M690 84L814 122" marker-end="url(#f15a)"/>
+      <circle class="node" cx="690" cy="84" r="5"/>
+      <circle class="node" cx="820" cy="124" r="5"/>
+      <text class="s" x="681" y="88" text-anchor="end">Woman</text>
+      <text class="s" x="829" y="128">Man</text>
+      <path class="edge-acc" d="M716 150L840 188" marker-end="url(#f15a)"/>
+      <circle class="node" cx="716" cy="150" r="5"/>
+      <circle class="node" cx="846" cy="190" r="5"/>
+      <text class="s" x="707" y="154" text-anchor="end">Queen</text>
+      <text class="s" x="855" y="194">King</text>
+      <path class="edge-acc" d="M690 268L784 234" marker-end="url(#f15a)"/>
+      <circle class="node" cx="690" cy="268" r="5"/>
+      <circle class="node" cx="790" cy="236" r="5"/>
+      <text class="s" x="681" y="272" text-anchor="end">Big</text>
+      <text class="s" x="799" y="240">Biggest</text>
+      <path class="edge-acc" d="M800 296L894 262" marker-end="url(#f15a)"/>
+      <circle class="node" cx="800" cy="296" r="5"/>
+      <circle class="node" cx="900" cy="264" r="5"/>
+      <text class="s" x="791" y="300" text-anchor="end">Small</text>
+      <text class="s" x="909" y="268">Smallest</text>
+      <text class="s" x="808" y="58" text-anchor="middle">relação semântica: a mesma seta</text>
+      <text class="s" x="808" y="218" text-anchor="middle">relação sintática: a mesma seta</text>
+    </svg>
+    </div>
+    <figcaption>À esquerda, o nosso caso (posições ilustrativas): a pergunta não tem nenhuma palavra em comum com “refund”, mas fica perto dos chunks sobre reembolsos. À direita, o exemplo clássico do Word2Vec: a mesma relação entre palavras aparece como a mesma direção no espaço.</figcaption>
+  </figure>
+  <p>Um <b>embedding model</b> é um modelo de ML que converte um texto num vector: uma lista de números. É treinado para que textos com significado parecido fiquem com vectores parecidos, ou seja, pontos próximos num espaço com muitas dimensões (o embedding space). “Relevante para a pergunta” passa a querer dizer “perto da pergunta” nesse espaço.</p>
+  <p>É a ideia da embedding layer do Módulo 1, com duas diferenças: é um modelo à parte, e dá <b>um vector por texto inteiro</b> (um chunk, uma pergunta) em vez de um por token. A origem é o Word2Vec (Mikolov et al., 2013), que aprendeu vectores de palavras em que as relações entre palavras aparecem como direções, como no lado direito da figura.</p>
+  <p>O exemplo de embedding models que o instrutor indica são os da <a href="https://developers.openai.com/api/docs/guides/embeddings">OpenAI</a>. Envia-se um texto e a API devolve o vector. O modelo <code>text-embedding-3-small</code> devolve <b>1536 números</b> por texto. Com os 3 chunks de cima, o índice é uma tabela de 3 linhas por 1536 colunas.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Converter os chunks em vectores</span><span class="code-note">baseado no guia de embeddings da OpenAI</span><button type="button" class="copy" data-target="py-12">Copiar</button></div><pre><code id="py-12"><span class="c"># pip install openai      (precisa da variável de ambiente OPENAI_API_KEY)</span>
+from openai import OpenAI
+client = OpenAI()
+
+def get_embedding(text, model=&quot;text-embedding-3-small&quot;):
+    response = client.embeddings.create(input=text, model=model)
+    return response.data[0].embedding                 <span class="c"># o vector: uma lista de 1536 números</span>
+
+embeddings = [get_embedding(chunk) for chunk in chunks]
+print(len(embeddings), &quot;vectores de&quot;, len(embeddings[0]), &quot;números&quot;)</code></pre></div>
+  <p>O código do instrutor importa também o <code>HuggingFaceEmbeddings</code>, e é uma boa alternativa: o embedding model corre na tua máquina, sem chave de API e sem custo por pedido. Por baixo usa a biblioteca Sentence Transformers. O modelo do exemplo da documentação, <code>all-mpnet-base-v2</code>, devolve 768 números por texto. Usa um bloco ou o outro: os dois deixam prontos a lista <code>embeddings</code> e a função <code>get_embedding</code>, que a pesquisa da secção seguinte usa. Para escolher outro modelo há um ranking público, o <a href="https://huggingface.co/spaces/mteb/leaderboard">MTEB</a>: olha para a coluna Retrieval e, se os documentos não forem em inglês, para a tabela multilingual.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Alternativa local, sem chave de API</span><span class="code-note">baseado na documentação do LangChain (HuggingFaceEmbeddings)</span><button type="button" class="copy" data-target="py-13">Copiar</button></div><pre><code id="py-13"><span class="c"># pip install &quot;langchain-huggingface[full]&quot;</span>
+from langchain_huggingface import HuggingFaceEmbeddings
+
+embedding_model = HuggingFaceEmbeddings(model_name=&quot;sentence-transformers/all-mpnet-base-v2&quot;)
+
+embeddings = embedding_model.embed_documents(chunks)       <span class="c"># um vector por chunk</span>
+
+def get_embedding(text):
+    return embedding_model.embed_query(text)               <span class="c"># o vector de um texto (por exemplo, a pergunta)</span>
+
+print(len(embeddings), &quot;vectores de&quot;, len(embeddings[0]), &quot;números&quot;)</code></pre></div>
+  <h4 class="substep">E se os documentos tiverem imagens?</h4>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 214" style="min-width:820px;" role="img" aria-label="Duas opções para imagens: image embedding model como o CLIP, ou image captioning seguido de text encoder">
+      <defs><marker id="f16n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f16a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f16h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <text class="b" x="16" y="55">Opção 1</text>
+      <rect class="box" x="100" y="28" width="90" height="48" rx="8"/>
+      <text class="b" x="145" y="56.5" text-anchor="middle">imagem</text>
+      <path class="edge" d="M190 52L238 52" marker-end="url(#f16n)"/>
+      <rect class="frame-acc" x="240" y="14" width="268" height="76" rx="10"/>
+      <rect class="acc" x="252" y="28" width="120" height="48" rx="8"/>
+      <text class="b" x="312" y="56.5" text-anchor="middle">Image encoder</text>
+      <rect class="box" x="378" y="28" width="118" height="48" rx="8"/>
+      <text class="b" x="437" y="56.5" text-anchor="middle">Text encoder</text>
+      <text class="s ta" x="374" y="104" text-anchor="middle">CLIP: os dois no mesmo espaço</text>
+      <path class="edge" d="M508 52L558 52" marker-end="url(#f16n)"/>
+      <rect class="hot" x="560" y="28" width="150" height="48" rx="16"/>
+      <text class="b" x="635" y="56.5" text-anchor="middle">Index (images)</text>
+      <text class="s" x="728" y="46">o text encoder do CLIP serve</text>
+      <text class="s" x="728" y="62">para codificar a pergunta</text>
+      <text class="b" x="16" y="163">Opção 2</text>
+      <rect class="box" x="100" y="136" width="90" height="48" rx="8"/>
+      <text class="b" x="145" y="164.5" text-anchor="middle">imagem</text>
+      <path class="edge" d="M190 160L238 160" marker-end="url(#f16n)"/>
+      <rect class="box" x="240" y="136" width="150" height="48" rx="8"/>
+      <text class="b" x="315" y="164.5" text-anchor="middle">Image captioning</text>
+      <path class="edge" d="M390 160L438 160" marker-end="url(#f16n)"/>
+      <rect class="acc" x="440" y="136" width="120" height="48" rx="8"/>
+      <text class="b" x="500" y="164.5" text-anchor="middle">Text encoder</text>
+      <path class="edge" d="M560 160L608 160" marker-end="url(#f16n)"/>
+      <rect class="hot" x="610" y="136" width="150" height="48" rx="16"/>
+      <text class="b" x="685" y="164.5" text-anchor="middle">Index</text>
+      <text class="s" x="414" y="204" text-anchor="middle">“a cat sitting on a cluttered office desk ...”</text>
+      <text class="s" x="778" y="154">a imagem passa a ser texto</text>
+      <text class="s" x="778" y="170">(a caption)</text>
+    </svg>
+    </div>
+    <figcaption>Imagens. Na opção 1 a imagem vira um vector diretamente. Na opção 2 um modelo descreve a imagem em texto e esse texto segue o caminho normal.</figcaption>
+  </figure>
+  <p>Os documentos podem conter imagens, ou ser imagens. Há duas opções. A primeira é um <b>image embedding model</b>, que converte a imagem diretamente num vector. Como a pergunta do utilizador é texto, convém que o modelo tenha também um text encoder que ponha texto e imagens no mesmo espaço. O exemplo do instrutor é o CLIP da OpenAI, que já vem com os dois. A segunda opção é um <b>image captioning model</b>: descreve a imagem em texto (a caption), e essa caption é indexada como qualquer outro chunk de texto.</p>
+  <p>O exemplo do repositório do CLIP mostra os dois encoders. <code>encode_image</code> dá o vector da imagem (é o que vai para o índice de imagens) e <code>encode_text</code> dá o vector de um texto no mesmo espaço. No fim, o modelo diz qual dos textos corresponde melhor à imagem.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Imagem e texto no mesmo espaço, com o CLIP</span><span class="code-note">baseado no README do CLIP</span><button type="button" class="copy" data-target="py-14">Copiar</button></div><pre><code id="py-14"><span class="c"># pip install git+https://github.com/openai/CLIP.git</span>
+import torch
+import clip
+from PIL import Image
+
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+model, preprocess = clip.load(&quot;ViT-B/32&quot;, device=device)       <span class="c"># devolve o modelo e a preparação das imagens</span>
+
+image = preprocess(Image.open(&quot;foto.png&quot;)).unsqueeze(0).to(device)
+text = clip.tokenize([&quot;a diagram&quot;, &quot;a dog&quot;, &quot;a cat&quot;]).to(device)
+
+with torch.no_grad():
+    image_features = model.encode_image(image)       <span class="c"># o vector da imagem (image encoder)</span>
+    text_features = model.encode_text(text)          <span class="c"># os vectores dos 3 textos (text encoder)</span>
+
+    logits_per_image, logits_per_text = model(image, text)
+    probs = logits_per_image.softmax(dim=-1).cpu().numpy()
+
+print(&quot;Label probs:&quot;, probs)      <span class="c"># a probabilidade de cada texto descrever a imagem</span></code></pre></div>
+  <p>Num sistema com imagens ficam dois índices no fim: um de texto e um de imagens.</p>
+</section>
+<section id="pesquisa">
+  <h2><span class="n">07</span>Retrieval · pesquisar no índice</h2>
+  <p class="tldr">Em cada pergunta: converter a pergunta num vector e encontrar os k chunks mais próximos.</p>
+  <p><b>Onde estamos:</b> cada chunk tem o seu vector, guardado no índice. Falta a pesquisa em runtime: dada uma pergunta, ir buscar os chunks relevantes, depressa.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 236" style="min-width:820px;" role="img" aria-label="Pesquisa em runtime: a pergunta passa pelo text encoder e o nearest neighbor search compara-a com o índice">
+      <defs><marker id="f17n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f17a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f17h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="box" x="16" y="44" width="222" height="50" rx="8"/>
+      <text x="127" y="73.5" text-anchor="middle">“What is your refund policy?”</text>
+      <path class="edge" d="M238 69L268 69" marker-end="url(#f17n)"/>
+      <rect class="acc" x="270" y="44" width="120" height="50" rx="8"/>
+      <text class="b" x="330" y="73.5" text-anchor="middle">Text encoder</text>
+      <path class="edge" d="M390 69L548 69" marker-end="url(#f17n)"/>
+      <text class="m" x="469" y="60" text-anchor="middle">[0.1, 0.32, ..., 0.28]</text>
+      <rect class="hot" x="550" y="44" width="170" height="50" rx="8"/>
+      <text class="b" x="635" y="65.5" text-anchor="middle">Nearest neighbor</text>
+      <text class="b" x="635" y="81.5" text-anchor="middle">search</text>
+      <path class="edge" d="M720 69L754 69" marker-end="url(#f17n)"/>
+      <rect class="frame" x="756" y="16" width="230" height="106" rx="8"/>
+      <text class="s" x="770" y="42">1. Our refund policy: To return ...</text>
+      <text class="s" x="770" y="64">2. After 30 days, you may get ...</text>
+      <text class="s" x="770" y="86">3. Items should not be used ...</text>
+      <text class="s" x="770" y="108">...</text>
+      <rect class="frame" x="470" y="146" width="330" height="76" rx="8"/>
+      <text class="b" x="486" y="166">Index (text)</text>
+      <text class="m" x="486" y="186">chunk 1: [0.75, 0.12, -0.01, ..., 0.29]</text>
+      <text class="m" x="486" y="202">chunk 2: [0.06, -0.54, 0.21, ..., 0.36]</text>
+      <path class="edge" d="M635 146L635 96" marker-end="url(#f17n)"/>
+    </svg>
+    </div>
+    <figcaption>Pesquisa em runtime. A pergunta é convertida num vector pelo mesmo text encoder que criou o índice, e a pesquisa devolve os k chunks cujos vectores estão mais perto.</figcaption>
+  </figure>
+  <p>A pergunta passa pelo <b>mesmo</b> embedding model que criou o índice, para ficar no mesmo espaço dos chunks. Depois um algoritmo de <b>nearest neighbor search</b> (procura dos vizinhos mais próximos) encontra os k vectores mais próximos do vector da pergunta. Os chunks desses vectores são o resultado. Há dois tipos de nearest neighbor search: exato e aproximado.</p>
+  <p>A biblioteca que o instrutor indica é o <a href="https://github.com/facebookresearch/faiss">Faiss</a>, da Meta. Os dois exemplos seguintes seguem o tutorial oficial.</p>
+  <h3 class="step">Exact nearest neighbor</h3>
+  <p>O exato compara a pergunta com <b>todos</b> os vectores do índice e fica com os k melhores. No Faiss é o <code>IndexFlatL2</code>: “Flat” porque guarda os vectores tal como são, “L2” porque mede a distância em linha reta entre dois pontos (quanto menor, mais perto). O tutorial chama <code>xb</code> aos vectores da base e <code>xq</code> aos das perguntas; aqui <code>xb</code> são os vectores dos nossos chunks e <code>xq</code> é a pergunta do cliente.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Pesquisa exata com o Faiss</span><span class="code-note">baseado no tutorial do Faiss (1-Flat)</span><button type="button" class="copy" data-target="py-15">Copiar</button></div><pre><code id="py-15"><span class="c"># pip install faiss-cpu</span>
+import numpy as np
+import faiss
+
+question = &quot;How do I get my money back?&quot;
+
+xb = np.array(embeddings).astype(&quot;float32&quot;)                   <span class="c"># os vectores dos chunks</span>
+xq = np.array([get_embedding(question)]).astype(&quot;float32&quot;)    <span class="c"># o vector da pergunta</span>
+
+d = xb.shape[1]                    <span class="c"># dimensão dos vectores</span>
+index = faiss.IndexFlatL2(d)       <span class="c"># constrói o índice</span>
+index.add(xb)                      <span class="c"># junta os vectores ao índice</span>
+print(index.ntotal)                <span class="c"># quantos vectores tem</span>
+
+k = 2                              <span class="c"># queremos os 2 vizinhos mais próximos</span>
+D, I = index.search(xq, k)         <span class="c"># D: as distâncias · I: as posições dos chunks encontrados</span>
+
+retrieved = [chunks[i] for i in I[0]]     <span class="c"># os k chunks recuperados: é o resultado do Retrieval</span>
+print(retrieved)</code></pre></div>
+  <p>É a pergunta em que a pesquisa por palavras falha. Aqui a pesquisa é por significado, por isso deve devolver os chunks sobre devoluções e reembolsos, apesar de a pergunta não ter palavras em comum com eles.</p>
+  <p>O problema do exato é o custo: comparar com todos os vectores, em cada pergunta. Com poucos chunks é instantâneo. Com milhões, é lento.</p>
+  <h3 class="step">Approximate nearest neighbor (ANN)</h3>
+  <p>O ANN resolve o custo organizando os vectores em regiões e procurando só nas regiões promissoras. Ignora o resto. Ganha-se muita velocidade e perde-se alguma exatidão: de vez em quando, um dos verdadeiros top k está numa região que foi ignorada. Há quatro famílias de algoritmos:</p>
+  <div class="tbl"><table><thead><tr><th>Tipo</th><th>Como organiza os vectores</th><th>No Faiss</th></tr></thead><tbody>
+    <tr><td><b>Clustering-based</b></td><td>Em grupos (clusters). Procura-se só no cluster mais próximo da pergunta</td><td><code>IndexIVFFlat</code></td></tr>
+    <tr><td>Tree-based</td><td>Como o clustering, mas em árvore: as regiões são as folhas</td><td></td></tr>
+    <tr><td>Locality sensitive hashing</td><td>Com funções de hash feitas para que vectores parecidos caiam no mesmo bucket. Procura-se só nesse bucket</td><td><code>IndexLSH</code></td></tr>
+    <tr><td>Graph-based</td><td>Num grafo que liga cada vector aos seus vizinhos. Procura-se saltando de vizinho em vizinho</td><td><code>IndexHNSWFlat</code></td></tr>
+  </tbody></table></div>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 296" style="min-width:820px;" role="img" aria-label="ANN por clustering: a pergunta é comparada com o centro de cada cluster e depois só com os pontos do cluster escolhido">
+      <defs><marker id="f18n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f18a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f18h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <ellipse class="zone" cx="200" cy="96" rx="124" ry="58"/>
+      <circle class="node" cx="170" cy="78" r="5"/>
+      <circle class="node" cx="204" cy="122" r="5"/>
+      <circle class="node" cx="270" cy="70" r="5"/>
+      <circle class="node" cx="265" cy="63" r="5"/>
+      <circle class="node" cx="230" cy="95" r="5"/>
+      <circle class="node" cx="251" cy="91" r="5"/>
+      <circle class="bar" cx="200" cy="96" r="7"/>
+      <text class="s" x="200" y="24" text-anchor="middle">cluster A · ignorado</text>
+      <ellipse class="zone" cx="500" cy="96" rx="124" ry="58"/>
+      <circle class="node" cx="459" cy="122" r="5"/>
+      <circle class="node" cx="548" cy="122" r="5"/>
+      <circle class="node" cx="511" cy="81" r="5"/>
+      <circle class="node" cx="469" cy="81" r="5"/>
+      <circle class="node" cx="543" cy="111" r="5"/>
+      <circle class="node" cx="413" cy="70" r="5"/>
+      <circle class="bar" cx="500" cy="96" r="7"/>
+      <text class="s" x="500" y="24" text-anchor="middle">cluster B · ignorado</text>
+      <ellipse class="frame-acc" cx="800" cy="96" rx="124" ry="58"/>
+      <circle class="node-acc" cx="750" cy="67" r="5"/>
+      <circle class="node-acc" cx="787" cy="65" r="5"/>
+      <circle class="node-acc" cx="778" cy="122" r="5"/>
+      <circle class="node-acc" cx="862" cy="111" r="5"/>
+      <circle class="node-acc" cx="819" cy="112" r="5"/>
+      <circle class="node-acc" cx="857" cy="118" r="5"/>
+      <circle class="bar-acc" cx="800" cy="96" r="7"/>
+      <text class="s ta" x="800" y="24" text-anchor="middle">cluster C · escolhido</text>
+      <path class="faint" d="M541 222L200 106"/>
+      <text class="b tb halo" x="438.7" y="192.2" text-anchor="middle">✗</text>
+      <path class="faint" d="M541 222L500 106"/>
+      <text class="b tb halo" x="528.7" y="192.2" text-anchor="middle">✗</text>
+      <path class="faint" d="M541 222L800 106"/>
+      <text class="b tg halo" x="618.7" y="192.2" text-anchor="middle">✓</text>
+      <rect class="box" x="16" y="224" width="228" height="50" rx="8"/>
+      <text x="130" y="253.5" text-anchor="middle">“When will my package arrive?”</text>
+      <path class="edge" d="M244 249L272 249" marker-end="url(#f18n)"/>
+      <rect class="acc" x="274" y="224" width="120" height="50" rx="8"/>
+      <text class="b" x="334" y="253.5" text-anchor="middle">Text encoder</text>
+      <path class="edge" d="M394 249L444 249" marker-end="url(#f18n)"/>
+      <rect class="box" x="446" y="224" width="190" height="50" rx="8"/>
+      <text class="b" x="541" y="245.5" text-anchor="middle">Inter-cluster search</text>
+      <text class="s" x="541" y="261.5" text-anchor="middle">qual é o centro mais perto?</text>
+      <path class="edge" d="M636 249L674 249" marker-end="url(#f18n)"/>
+      <rect class="hot" x="676" y="224" width="180" height="50" rx="8"/>
+      <text class="b" x="766" y="245.5" text-anchor="middle">Intra-cluster search</text>
+      <text class="s" x="766" y="261.5" text-anchor="middle">só dentro desse cluster</text>
+      <path class="edge" d="M856 249L884 249" marker-end="url(#f18n)"/>
+      <rect class="frame" x="886" y="224" width="100" height="50" rx="8"/>
+      <text class="m" x="898" y="244">retrieved 1</text>
+      <text class="m" x="898" y="260">... k</text>
+      <path class="edge-hot" d="M790 224L812 158" marker-end="url(#f18h)"/>
+    </svg>
+    </div>
+    <figcaption>ANN clustering-based. O ponto mais escuro de cada cluster é o seu centro. Comparar a pergunta com três centros é muito mais barato do que com todos os pontos; o risco é o melhor chunk estar num cluster ignorado.</figcaption>
+  </figure>
+  <p>No clustering-based há duas pesquisas seguidas. A <b>inter-cluster search</b> compara a pergunta com o centro de cada cluster e escolhe o mais próximo. A <b>intra-cluster search</b> procura os k melhores só dentro desse cluster. O locality sensitive hashing já apareceu no Módulo 1, na deduplicação: é o mesmo princípio de pôr os parecidos no mesmo bucket para não comparar tudo com tudo.</p>
+  <p>O exemplo do tutorial usa 100 000 vectores aleatórios, porque com 3 chunks não há nada para agrupar. Dois parâmetros: <code>nlist</code> é o número de clusters, e <code>nprobe</code> é quantos clusters são visitados em cada pesquisa. O <code>quantizer</code> é o índice que guarda os centros dos clusters (faz a inter-cluster search). O <code>train</code> é o passo que calcula os clusters. Por omissão visita-se 1 cluster; subir o <code>nprobe</code> para 10 encontra mais dos verdadeiros vizinhos e demora mais. É o botão que troca velocidade por exatidão.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Pesquisa aproximada por clusters (IVF)</span><span class="code-note">baseado no tutorial do Faiss (2-IVFFlat)</span><button type="button" class="copy" data-target="py-16">Copiar</button></div><pre><code id="py-16">d = 64                             <span class="c"># dimensão</span>
+nb = 100000                        <span class="c"># tamanho da base</span>
+nq = 10000                         <span class="c"># número de perguntas</span>
+np.random.seed(1234)
+xb = np.random.random((nb, d)).astype(&quot;float32&quot;)
+xq = np.random.random((nq, d)).astype(&quot;float32&quot;)
+
+nlist = 100                        <span class="c"># número de clusters</span>
+k = 4
+quantizer = faiss.IndexFlatL2(d)   <span class="c"># o índice dos centros dos clusters</span>
+index = faiss.IndexIVFFlat(quantizer, d, nlist, faiss.METRIC_L2)
+
+assert not index.is_trained
+index.train(xb)                    <span class="c"># calcula os clusters</span>
+assert index.is_trained
+index.add(xb)
+
+D, I = index.search(xq, k)         <span class="c"># nprobe = 1 por omissão: só o cluster mais próximo</span>
+print(I[-5:])                      <span class="c"># os vizinhos das últimas 5 perguntas</span>
+index.nprobe = 10                  <span class="c"># visitar 10 clusters: mais lento, mais exato</span>
+D, I = index.search(xq, k)
+print(I[-5:])</code></pre></div>
+</section>
+<section id="generation">
+  <h2><span class="n">08</span>Generation</h2>
+  <p class="tldr">Juntar a pergunta e os chunks recuperados numa prompt e enviá-la ao LLM. É prompt engineering outra vez.</p>
+  <p><b>Onde estamos:</b> o Retrieval devolve os k chunks mais relevantes para uma pergunta. Falta a segunda metade do RAG: gerar a resposta.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 222" style="min-width:820px;" role="img" aria-label="Generation: prompt engineering junta a pergunta e os k chunks recuperados e envia a prompt final ao LLM">
+      <defs><marker id="f19n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f19a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f19h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="frame" x="400" y="10" width="150" height="64" rx="8"/>
+      <text class="m" x="416" y="30">[retrieved 1]</text>
+      <text class="m" x="416" y="46">...</text>
+      <text class="m" x="416" y="62">[retrieved k]</text>
+      <path class="edge-acc" d="M475 74L475 126" marker-end="url(#f19a)"/>
+      <rect class="frame-acc" x="370" y="108" width="350" height="100" rx="10"/>
+      <rect class="acc" x="390" y="128" width="170" height="52" rx="8"/>
+      <text class="b" x="475" y="158.5" text-anchor="middle">Prompt engineering</text>
+      <path class="edge" d="M560 154L608 154" marker-end="url(#f19n)"/>
+      <rect class="box" x="610" y="128" width="90" height="52" rx="8"/>
+      <text class="b" x="655" y="158.5" text-anchor="middle">LLM</text>
+      <text class="zt" x="545" y="199" text-anchor="middle">GENERATION</text>
+      <rect class="box" x="40" y="128" width="250" height="52" rx="8"/>
+      <text x="165" y="150.5" text-anchor="middle">“What is the refund policy?”</text>
+      <text class="s" x="165" y="166.5" text-anchor="middle">prompt do utilizador</text>
+      <path class="edge" d="M290 154L388 154" marker-end="url(#f19n)"/>
+      <path class="edge" d="M700 154L758 154" marker-end="url(#f19n)"/>
+      <rect class="acc" x="760" y="124" width="226" height="60" rx="8"/>
+      <text x="873" y="150.5" text-anchor="middle">You can return items for any</text>
+      <text x="873" y="166.5" text-anchor="middle">reason within 30 days ...</text>
+    </svg>
+    </div>
+    <figcaption>Generation = prompt engineering + LLM. É a caixa de prompt engineering da secção 04, com [retrieved 1 … k] no lugar de [document 1 … N].</figcaption>
+  </figure>
+  <p>Na versão mais simples, o Generation entrega os chunks ao LLM e pronto. Na prática usa-se uma versão mais cuidada: uma caixa de prompt engineering monta a prompt final antes do LLM. É a caixa do chatbot de suporte da secção 04, com uma diferença: onde iam todos os documentos, vão agora só os k chunks recuperados.</p>
+  <p>O instrutor mostra uma prompt completa de um RAG a sério, e ela é feita das técnicas da secção 04:</p>
+  <div class="tbl"><table><thead><tr><th>Parte da prompt</th><th>Técnica</th></tr></thead><tbody>
+    <tr><td>A pergunta do utilizador e o contexto vindo da pesquisa</td><td>Retrieved context</td></tr>
+    <tr><td>“És o assistente de pesquisa da empresa X”</td><td>Role-specific prompting</td></tr>
+    <tr><td>Instruções: resposta concisa e rigorosa, direta ao assunto, na língua da pergunta</td><td>Instruções (zero-shot)</td></tr>
+    <tr><td>Como citar, com um exemplo: “Ice is less dense than water[1][2].”</td><td>Few-shot prompting</td></tr>
+    <tr><td>“Se a resposta precisar de raciocínio, pensa passo a passo”</td><td>CoT</td></tr>
+    <tr><td>Perfil do utilizador: língua, localização, data atual</td><td>User-context prompting</td></tr>
+  </tbody></table></div>
+  <p>Uma versão curta com a mesma estrutura, para a nossa pergunta. Os chunks vão numerados, para o modelo os poder citar:</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">A prompt final de um RAG</span><button type="button" class="copy" data-target="py-17">Copiar</button></div><pre><code id="py-17">System prompt:
+  You are the search assistant of an online store and you answer customer questions.
+  Answer using only the search results below. Be concise and go straight to the point.
+  Cite the result you used with its number in brackets, for example: &quot;Shipping takes 14 days[2].&quot;
+  If the answer needs reasoning, think step by step.
+
+User prompt:
+  User&#x27;s query: What is the refund policy?
+
+  Search results:
+  [1] You can return items for any reason within 30 days of your purchase.
+  [2] After 30 days, you may get a store credit instead of a refund.
+  [3] Items should not be used and must be sent back in the original packaging.</code></pre></div>
+  <p>A prompt tem três chunks, não os documentos todos da empresa. No exemplo do instrutor, se a pesquisa não trouxer nada útil, o modelo responde com o que já sabe. Num chatbot de empresa é comum fazer o contrário e mandá-lo dizer que não sabe, para não inventar políticas.</p>
+  <h3 class="step">Gerar a resposta com um LLM local</h3>
+  <p>No código do chatbot, o instrutor usa o <b>Ollama</b> para a geração: um programa que corre LLMs abertos na tua máquina, sem API paga. O LangChain liga-se a ele com a classe <code>ChatOllama</code>. O bloco seguinte fecha o RAG: pega nos chunks que a pesquisa da secção 07 devolveu (<code>retrieved</code>), monta a prompt com a estrutura de cima (system prompt com o papel e as regras, user prompt com a pergunta e os chunks numerados) e pede a resposta ao modelo.</p>
+  <div class="code"><div class="code-head"><span class="code-title">Generation: prompt engineering + LLM</span><span class="code-note">baseado na documentação do LangChain (ChatOllama)</span><button type="button" class="copy" data-target="py-18">Copiar</button></div><pre><code id="py-18"><span class="c"># pip install langchain-ollama       (e o Ollama instalado, com um modelo descarregado: ollama pull gpt-oss:20b)</span>
+from langchain_ollama import ChatOllama
+
+llm = ChatOllama(
+    model=&quot;gpt-oss:20b&quot;,          <span class="c"># o modelo do exemplo da documentação; serve qualquer modelo que tenhas no Ollama</span>
+    temperature=0,
+)
+
+search_results = &quot;\n&quot;.join(f&quot;[{n}] {chunk}&quot; for n, chunk in enumerate(retrieved, start=1))
+
+messages = [
+    (&quot;system&quot;, &quot;You are the search assistant of an online store and you answer customer questions. &quot;
+               &quot;Answer using only the search results. Be concise. &quot;
+               &quot;Cite the result you used with its number in brackets.&quot;),
+    (&quot;human&quot;, f&quot;User&#x27;s query: {question}\n\nSearch results:\n{search_results}&quot;),
+]
+ai_msg = llm.invoke(messages)
+print(ai_msg.content)</code></pre></div>
+  <p>Se a resposta inventar, vê primeiro se o texto certo veio nos chunks recuperados. Se veio, o modelo é fraco para a tarefa e vale a pena passar para um mais potente. Se não veio, o problema está na pesquisa, e trocar de LLM não resolve.</p>
+</section>
+<section id="raft">
+  <h2><span class="n">09</span>RAFT: quando o Retrieval falha</h2>
+  <p class="tldr">O LLM confia sempre no que recebe. O RAFT faz fine-tuning para ele aprender a ignorar os documentos irrelevantes.</p>
+  <p><b>Onde estamos:</b> o RAG funciona quando a pesquisa traz os chunks certos. Mas às vezes o Retrieval traz informação errada ou incompleta, e o LLM responde na mesma, só porque tem de responder: assume sempre que os documentos que recebeu são relevantes e não distingue os bons dos maus. Se a qualidade do Retrieval não for boa, o output também não é.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 270" style="min-width:820px;" role="img" aria-label="RAFT: no treino a prompt leva o documento certo e documentos irrelevantes; no teste o modelo recebe o top-k do retrieval">
+      <defs><marker id="f20n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f20a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f20h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="zone" x="16" y="12" width="560" height="246" rx="10"/>
+      <text class="zt" x="30" y="34">TREINO</text>
+      <text class="b" x="36" y="86">RAFT</text>
+      <text class="s th" x="238" y="54" text-anchor="middle">documentos irrelevantes (negativos amostrados)</text>
+      <text class="s ta" x="469" y="54" text-anchor="middle">documento certo (golden)</text>
+      <rect class="hot" x="110" y="62" width="80" height="40" rx="8"/>
+      <text class="s" x="150" y="86.5" text-anchor="middle">✗ Adam</text>
+      <rect class="hot" x="198" y="62" width="80" height="40" rx="8"/>
+      <text class="s" x="238" y="86.5" text-anchor="middle">✗ GloVe</text>
+      <rect class="hot" x="286" y="62" width="80" height="40" rx="8"/>
+      <text class="s" x="326" y="86.5" text-anchor="middle">✗ ResNet</text>
+      <rect class="acc" x="374" y="62" width="190" height="40" rx="8"/>
+      <text class="s" x="469" y="86.5" text-anchor="middle">✓ Attention is all you need</text>
+      <text class="s" x="36" y="128">+ pergunta: “Who invented transformers?”  →  LLM</text>
+      <text class="s" x="36" y="146">aprende a responder com o documento certo e a ignorar os outros</text>
+      <path class="div" d="M30 164H562"/>
+      <text class="b" x="36" y="200">Golden only</text>
+      <rect class="acc" x="374" y="176" width="190" height="40" rx="8"/>
+      <text class="s" x="469" y="200.5" text-anchor="middle">✓ Attention is all you need</text>
+      <text class="s" x="36" y="240">+ a mesma pergunta  →  LLM. Só vê o documento certo (é a comparação).</text>
+      <rect class="zone" x="592" y="12" width="392" height="246" rx="10"/>
+      <text class="zt" x="606" y="34">TESTE · RAG TOP-K</text>
+      <rect class="box" x="612" y="46" width="352" height="36" rx="8"/>
+      <text x="788" y="68.5" text-anchor="middle">“What attention is used in Mistral?”</text>
+      <text class="s" x="788" y="104" text-anchor="middle">top-k do retrieval: certos e errados vêm misturados</text>
+      <rect class="box" x="612" y="114" width="108" height="40" rx="8"/>
+      <text class="s" x="666" y="138.5" text-anchor="middle">LLaMa2 ?</text>
+      <rect class="box" x="728" y="114" width="120" height="40" rx="8"/>
+      <text class="s" x="788" y="138.5" text-anchor="middle">Sliding window ?</text>
+      <rect class="box" x="856" y="114" width="108" height="40" rx="8"/>
+      <text class="s" x="910" y="138.5" text-anchor="middle">Mistral 7B ?</text>
+      <path class="edge" d="M666 154L762 198" marker-end="url(#f20n)"/>
+      <path class="edge" d="M788 154L788 198" marker-end="url(#f20n)"/>
+      <path class="edge" d="M910 154L814 198" marker-end="url(#f20n)"/>
+      <rect class="box" x="738" y="200" width="100" height="44" rx="8"/>
+      <text class="b" x="788" y="226.5" text-anchor="middle">LLM</text>
+    </svg>
+    </div>
+    <figcaption>RAFT. No teste o modelo recebe sempre uma mistura de documentos bons e maus. O RAFT treina-o nessa mesma situação, em vez de o treinar só com o documento certo.</figcaption>
+  </figure>
+  <p>O <b>RAFT</b> (Retrieval Augmented Fine-Tuning) junta as três técnicas do módulo: faz <b>fine-tuning</b> do LLM, com exemplos no formato da <b>prompt</b> do <b>RAG</b>. Em cada exemplo de treino, a prompt leva o documento certo (o golden) misturado com documentos irrelevantes, e a resposta-alvo usa só o certo. O modelo aprende a responder com base nos documentos relevantes e a reduzir a influência dos irrelevantes. O output fica mais fidedigno.</p>
+  <p>A parte de baixo da figura (“Golden only”) é a comparação: treinar só com o documento certo. Esse modelo nunca vê ruído no treino, e no teste o Retrieval dá-lhe sempre uma mistura. O paper (Zhang et al., 2024) reporta que o RAFT melhora o RAG em domínios específicos, e treina também o modelo a citar o trecho relevante e a responder em estilo chain-of-thought.</p>
+  <p>Para o nosso caso, um exemplo de treino teria este aspeto. O documento certo é o [2]; os outros dois estão lá de propósito para o modelo aprender a ignorá-los. O treino em si é o fine-tuning das secções 02 e 03, com exemplos destes.</p>
+  <div class="code prompt"><div class="code-head"><span class="code-title">Um exemplo de treino do RAFT</span><button type="button" class="copy" data-target="py-19">Copiar</button></div><pre><code id="py-19">Prompt:
+  User&#x27;s query: What is the refund policy?
+
+  Search results:
+  [1] Customer service is open Monday to Friday, from 9 am to 6 pm.
+  [2] You can return items for any reason within 30 days of your purchase.
+  [3] Every order has a tracking number, sent by email when the order is dispatched.
+
+Resposta-alvo:
+  You can return items for any reason within 30 days of your purchase[2].</code></pre></div>
+</section>
+<section id="avaliacao">
+  <h2><span class="n">10</span>Evaluation</h2>
+  <p class="tldr">Medir cada ligação do sistema: a pesquisa trouxe o contexto certo? A resposta respeita o contexto? A resposta serve a pergunta?</p>
+  <p><b>Onde estamos:</b> temos um RAG a responder. Falta saber se responde bem: se o output é relevante para a pergunta, se o LLM alucinou. Num RAG um erro pode nascer em sítios diferentes, por isso avaliam-se as ligações uma a uma.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 760 250" style="min-width:623px;max-width:760px;" role="img" aria-label="Triângulo da avaliação: query, context e results, com uma medida em cada aresta">
+      <defs><marker id="f21n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f21a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f21h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <ellipse class="box" cx="380" cy="42" rx="76" ry="28"/>
+      <text class="b" x="380" y="47" text-anchor="middle">Query</text>
+      <ellipse class="box" cx="600" cy="204" rx="76" ry="28"/>
+      <text class="b" x="600" y="209" text-anchor="middle">Context</text>
+      <ellipse class="box" cx="160" cy="204" rx="76" ry="28"/>
+      <text class="b" x="160" y="209" text-anchor="middle">Results</text>
+      <path class="edge-acc" d="M436 62L566 178" marker-end="url(#f21a)"/>
+      <text class="ta" x="516" y="110">Context relevance</text>
+      <path class="edge-acc" d="M522 204L238 204" marker-end="url(#f21a)"/>
+      <text class="ta" x="380" y="194" text-anchor="middle">Faithfulness</text>
+      <path class="edge-acc" d="M196 178L326 62" marker-end="url(#f21a)"/>
+      <text class="ta" x="244" y="104" text-anchor="end">Answer relevance</text>
+      <text class="ta" x="244" y="120" text-anchor="end">Answer correctness</text>
+    </svg>
+    </div>
+    <figcaption>Cada aresta mede uma ligação: a pesquisa trouxe o contexto certo, a resposta respeita o contexto, e a resposta serve a pergunta.</figcaption>
+  </figure>
+  <div class="tbl"><table><thead><tr><th>Medida</th><th>Entre</th><th>Pergunta a que responde</th></tr></thead><tbody>
+    <tr><td><b>Context relevance</b></td><td>Query → Context</td><td>O Retrieval selecionou os documentos relevantes para a pergunta?</td></tr>
+    <tr><td><b>Faithfulness</b></td><td>Context → Results</td><td>A resposta foi gerada a partir do contexto, ou é uma alucinação?</td></tr>
+    <tr><td><b>Answer relevance / correctness</b></td><td>Results → Query</td><td>A resposta está correta e responde ao que foi perguntado?</td></tr>
+  </tbody></table></div>
+  <h3 class="step">Context relevance</h3>
+  <p>Avalia o Retrieval: para cada pergunta de teste, o chunk certo veio nos k devolvidos? Em que posição? O instrutor lista quatro métricas:</p>
+  <div class="tbl"><table><thead><tr><th>Métrica</th><th>O que mede</th></tr></thead><tbody>
+    <tr><td>Hit rate</td><td>Em que fração das perguntas o chunk certo aparece nos k devolvidos</td></tr>
+    <tr><td>Mean reciprocal rank (MRR)</td><td>A média de 1 / posição do chunk certo: 1 se vem em 1.º, 0,5 em 2.º, 0,33 em 3.º, 0 se não vem</td></tr>
+    <tr><td>Normalized discounted cumulative gain (NDCG)</td><td>Como o MRR, premeia os relevantes que vêm no topo, com um desconto mais suave pela posição</td></tr>
+    <tr><td>Precision@k</td><td>Que fração dos k chunks devolvidos é relevante</td></tr>
+  </tbody></table></div>
+  <p>Um exemplo com três perguntas de teste e k = 3. Na primeira o chunk certo vem em 1.º lugar, na segunda vem em 2.º, e na terceira não vem. Hit rate: 2 em 3, ou 0,67. MRR: (1 + 0,5 + 0) / 3 = 0,5. É com estes números que se comparam tamanhos de chunk, embedding models ou valores de k.</p>
+  <h3 class="step">Faithfulness</h3>
+  <p>Mede se a resposta está factualmente alinhada com o contexto recuperado. No exemplo do instrutor, o contexto diz que Marie Curie ganhou prémios Nobel em dois campos; uma resposta que diz que só ganhou o da Física tem baixa faithfulness. Repara que se compara a resposta com o <b>contexto</b>, não com a realidade: se o Retrieval trouxer um documento errado, o LLM pode ser perfeitamente fiel a ele e a resposta estar errada. Por isso esta medida não chega sozinha.</p>
+  <p>O instrutor lista três formas de a medir: avaliação humana, ferramentas de fact checking e consistency checks. Normalmente há pessoas no processo, a dar feedback.</p>
+  <h3 class="step">Answer relevance e answer correctness</h3>
+  <p>Mede se a resposta está correta e responde ao que foi perguntado. No exemplo do instrutor, a pergunta é quando e onde a Torre Eiffel foi concluída; “1889, em Paris” tem alta correctness, “1889, em Londres” tem baixa.</p>
+  <p>As métricas do slide são o BLEU, o ROUGE e o METEOR. Vêm da tradução automática e dos resumos, e fazem todas o mesmo: comparam o texto gerado com um texto de <b>referência</b> (a resposta certa) e medem quantas palavras e sequências de palavras têm em comum. O BLEU olha para a precisão (do que foi gerado, quanto está na referência), o ROUGE para o recall (da referência, quanto foi gerado), e o METEOR alinha palavra a palavra e aceita sinónimos e variações da mesma palavra.</p>
+  <p>Duas limitações a ter presentes. Precisam de respostas de referência, que alguém tem de escrever. E medem palavras em comum, não significado: uma resposta certa escrita com outras palavras pontua mal. Por isso se combinam com avaliação humana.</p>
+</section>
+<section id="sistema">
+  <h2><span class="n">11</span>O sistema completo</h2>
+  <p class="tldr">O RAG em produção: o índice construído à parte, guardrails à entrada e à saída, e a pergunta reescrita antes da pesquisa.</p>
+  <p><b>Onde estamos:</b> temos todas as peças. O último diagrama do instrutor junta-as num sistema, com dois componentes que ainda não apareceram neste módulo.</p>
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1000 424" style="min-width:820px;" role="img" aria-label="Desenho completo: indexing process, guardrails de entrada e saída, query expansion, retrieval e generation">
+      <defs><marker id="f22n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="f22a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="aha"/></marker><marker id="f22h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ahh"/></marker></defs>
+      <rect class="frame" x="430" y="10" width="554" height="150" rx="10"/>
+      <text class="zt" x="444" y="30">INDEXING PROCESS · ANTES</text>
+      <rect class="box" x="450" y="44" width="160" height="44" rx="8"/>
+      <text class="b" x="530" y="70.5" text-anchor="middle">Document databases</text>
+      <path class="edge" d="M610 66L648 66" marker-end="url(#f22n)"/>
+      <rect class="box" x="650" y="44" width="170" height="44" rx="8"/>
+      <text class="b" x="735" y="70.5" text-anchor="middle">Parsing &amp; chunking</text>
+      <path class="edge" d="M735 88V98H625V106" marker-end="url(#f22n)"/>
+      <path class="edge" d="M735 98H845V106" marker-end="url(#f22n)"/>
+      <rect class="acc" x="560" y="108" width="130" height="40" rx="8"/>
+      <text class="b" x="625" y="132.5" text-anchor="middle">Text encoder</text>
+      <rect class="acc" x="780" y="108" width="130" height="40" rx="8"/>
+      <text class="b" x="845" y="132.5" text-anchor="middle">Image encoder</text>
+      <path class="edge" d="M625 148L625 174" marker-end="url(#f22n)"/>
+      <path class="edge" d="M845 148L845 174" marker-end="url(#f22n)"/>
+      <rect class="hot" x="560" y="176" width="130" height="40" rx="16"/>
+      <text class="b" x="625" y="200.5" text-anchor="middle">Index (text)</text>
+      <rect class="hot" x="780" y="176" width="130" height="40" rx="16"/>
+      <text class="b" x="845" y="200.5" text-anchor="middle">Index (images)</text>
+      <rect class="frame-acc" x="430" y="244" width="554" height="64" rx="10"/>
+      <text class="zt" x="970" y="281" text-anchor="end">RETRIEVAL</text>
+      <rect class="acc" x="450" y="256" width="130" height="40" rx="8"/>
+      <text class="b" x="515" y="280.5" text-anchor="middle">Text encoder</text>
+      <path class="edge" d="M580 276L638 276" marker-end="url(#f22n)"/>
+      <rect class="box" x="640" y="256" width="200" height="40" rx="8"/>
+      <text class="b" x="740" y="280.5" text-anchor="middle">Nearest neighbor search</text>
+      <path class="edge" d="M625 216V230H740V254" marker-end="url(#f22n)"/>
+      <path class="edge" d="M845 216V230H740"/>
+      <rect class="box" x="16" y="356" width="110" height="44" rx="8"/>
+      <text x="71" y="382.5" text-anchor="middle">User query</text>
+      <path class="edge" d="M126 378L148 378" marker-end="url(#f22n)"/>
+      <rect class="hot" x="150" y="356" width="120" height="44" rx="8"/>
+      <text class="b" x="210" y="382.5" text-anchor="middle">Safety filtering</text>
+      <path class="edge" d="M270 378L292 378" marker-end="url(#f22n)"/>
+      <rect class="box" x="294" y="356" width="130" height="44" rx="8"/>
+      <text class="b" x="359" y="382.5" text-anchor="middle">Query expansion</text>
+      <path class="edge" d="M424 378L460 378" marker-end="url(#f22n)"/>
+      <path class="edge" d="M440 378V276H448" marker-end="url(#f22n)"/>
+      <rect class="frame-acc" x="450" y="344" width="330" height="72" rx="10"/>
+      <text class="zt" x="615" y="411" text-anchor="middle">GENERATION</text>
+      <rect class="acc" x="462" y="354" width="170" height="42" rx="8"/>
+      <text class="b" x="547" y="379.5" text-anchor="middle">Prompt engineering</text>
+      <path class="edge" d="M632 375L666 375" marker-end="url(#f22n)"/>
+      <rect class="box" x="668" y="354" width="100" height="42" rx="8"/>
+      <text class="b" x="718" y="379.5" text-anchor="middle">LLM</text>
+      <path class="edge" d="M740 296V326H547V352" marker-end="url(#f22n)"/>
+      <text class="s" x="644" y="320" text-anchor="middle">chunks</text>
+      <path class="edge" d="M780 378L798 378" marker-end="url(#f22n)"/>
+      <rect class="hot" x="800" y="356" width="110" height="44" rx="8"/>
+      <text class="b" x="855" y="382.5" text-anchor="middle">Safety filtering</text>
+      <path class="edge" d="M910 378L934 378" marker-end="url(#f22n)"/>
+      <text class="b" x="940" y="383">Response</text>
+      <text class="b" x="16" y="34">Componentes</text>
+      <text x="16" y="60">Indexing process</text>
+      <text x="16" y="84">Input / output guardrails</text>
+      <text x="16" y="108">Query rewrite / expansion</text>
+      <text x="16" y="132">Retrieval</text>
+      <text x="16" y="156">Generation</text>
+    </svg>
+    </div>
+    <figcaption>O sistema completo. É o desenho de sistema do Módulo 1 (guardrails à entrada e à saída) com um Retrieval a meio.</figcaption>
+  </figure>
+  <p>Os <b>guardrails</b> são as duas caixas de safety filtering: uma verifica a pergunta antes de tudo, a outra verifica a resposta antes de sair. São os do Módulo 1 (secção 11). A <b>query expansion</b> (ou query rewrite) reescreve a pergunta antes da pesquisa. É o prompt enhancer do Módulo 1, e num RAG tem uma razão extra: uma pergunta curta ou mal escrita encontra maus chunks, e uma versão mais clara e completa encontra melhores.</p>
+  <p>O percurso de uma pergunta, pela ordem do diagrama: safety filtering, query expansion, Retrieval (text encoder e nearest neighbor search sobre os índices), Generation (prompt engineering e LLM), safety filtering outra vez, e a resposta. A pergunta expandida segue para dois sítios: para o Retrieval e para o prompt engineering do Generation. O indexing process corre à parte, antes, e repete-se quando os documentos mudam.</p>
+</section>
+<section id="comparar">
+  <h2><span class="n">12</span>Qual usar</h2>
+  <p class="tldr">As três técnicas resolvem o mesmo problema com custos diferentes, e combinam-se.</p>
+  <div class="tbl"><table><thead><tr><th></th><th>Fine-tuning</th><th>Prompt engineering</th><th>RAG</th></tr></thead><tbody>
+    <tr><td><b>O que muda</b></td><td>Os weights do modelo</td><td>O texto enviado ao modelo</td><td>O texto enviado, só com os chunks relevantes</td></tr>
+    <tr><td><b>Trabalho antes dos pedidos</b></td><td>Treino: dados e GPUs (menos com LoRA)</td><td>Quase nenhum</td><td>Construir o índice</td></tr>
+    <tr><td><b>Atualizar o conhecimento</b></td><td>Treinar outra vez</td><td>Editar o texto</td><td>Atualizar os documentos e o índice</td></tr>
+    <tr><td><b>Custo por pedido</b></td><td>O normal</td><td>Os tokens dos documentos todos, em cada pedido</td><td>A pesquisa, mais os tokens de k chunks</td></tr>
+    <tr><td><b>Limite principal</b></td><td>Quantidade e qualidade dos dados de treino</td><td>A context window</td><td>A qualidade do Retrieval</td></tr>
+    <tr><td><b>Bom para</b></td><td>Estilo, formato, comportamento</td><td>Poucos documentos, protótipos rápidos</td><td>Muitos documentos, factos que mudam</td></tr>
+  </tbody></table></div>
+  <p>As técnicas não se excluem. O Generation do RAG é prompt engineering, e o RAFT é fine-tuning aplicado ao RAG. Uma regra prática comum: para factos que mudam (preços, políticas, contactos) o RAG costuma ser a melhor escolha, porque basta atualizar um documento; o fine-tuning compensa mais para mudar o estilo, o formato ou o comportamento do modelo.</p>
+  <h3>Ideias-chave</h3>
+  <ol class="ideas">
+    <li>Mudar o modelo ou mudar o input: o fine-tuning põe o conhecimento nos weights; o prompt engineering e o RAG põem-no na prompt.</li>
+    <li>O treino é sempre o mesmo motor do Módulo 1. No fine-tuning mudam os dados; no PEFT muda quantos parâmetros se atualizam.</li>
+    <li>Congelar e acrescentar: adapters e LoRA não mexem no que o modelo já sabe, juntam uma peça pequena que aprende o novo.</li>
+    <li>O limite do prompt engineering é a context window. O RAG existe para pôr na prompt só o que interessa.</li>
+    <li>Num RAG cada passo prepara o seguinte: parsing, chunking, indexing, pesquisa, geração. Um erro a montante estraga tudo a jusante.</li>
+    <li>Relevante passa a ser “perto”: chunks e perguntas viram vectores, e a pesquisa procura os vizinhos mais próximos.</li>
+    <li>Exato ou aproximado, chunks grandes ou pequenos: é sempre trocar custo por precisão.</li>
+    <li>O LLM confia no contexto que recebe. Se o Retrieval falha, a resposta falha, e é por isso que se avalia cada ligação em separado.</li>
+  </ol>
+</section>
+<section id="glossario">
+  <h2><span class="n">13</span>Glossário</h2>
+  <label for="gq" style="font-size:13px;color:var(--muted);display:block;margin-bottom:6px">Filtrar termos</label>
+  <input id="gq" class="search" type="search" placeholder="ex.: lora, chunk, faithfulness">
+  <div class="tbl"><table id="gloss">
+    <thead><tr><th>Termo</th><th>Significado</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fine-tuning</b></td><td>Treinar um LLM já existente com dados de um domínio. Muda os weights</td></tr>
+      <tr><td><b>Tuned weights</b></td><td>Os weights do modelo depois do fine-tuning</td></tr>
+      <tr><td><b>Full fine-tuning</b></td><td>Fine-tuning que atualiza todos os parâmetros do modelo</td></tr>
+      <tr><td><b>PEFT</b></td><td>Parameter-Efficient Fine-Tuning: congelar o modelo e treinar só uma pequena parte</td></tr>
+      <tr><td><b>Frozen (congelado)</b></td><td>Weight que não é atualizado durante o treino</td></tr>
+      <tr><td><b>Adapter</b></td><td>Módulo pequeno treinável, em funil, acrescentado a cada transformer block</td></tr>
+      <tr><td><b>LoRA</b></td><td>Low-Rank Adaptation: caminho paralelo com duas matrizes finas (A e B) somado a uma linear layer</td></tr>
+      <tr><td><b>Rank (r)</b></td><td>Tamanho do meio das matrizes do LoRA. Mais alto: mais capacidade e mais parâmetros</td></tr>
+      <tr><td><b>Merge</b></td><td>Somar o LoRA treinado aos weights originais, ficando um modelo sem peças extra</td></tr>
+      <tr><td><b>Target modules</b></td><td>As linear layers que recebem LoRA (por exemplo as projeções Q e V da attention)</td></tr>
+      <tr><td><b>Prompt tuning</b></td><td>Técnica de PEFT que treina vectores extra juntos ao input. Não é prompt engineering</td></tr>
+      <tr><td><b>Prompt engineering</b></td><td>Desenhar e modificar a prompt para obter do LLM o output desejado, sem mudar o modelo</td></tr>
+      <tr><td><b>System prompt</b></td><td>Instruções escondidas do utilizador que o LLM tem sempre em conta</td></tr>
+      <tr><td><b>User prompt</b></td><td>A parte visível da prompt: o que o utilizador escreve</td></tr>
+      <tr><td><b>Chat template</b></td><td>O formato de texto em que um modelo espera receber as mensagens de uma conversa</td></tr>
+      <tr><td><b>Few-shot</b></td><td>Dar exemplos do output desejado dentro da prompt</td></tr>
+      <tr><td><b>Zero-shot</b></td><td>Dar só a instrução e o formato, sem exemplos</td></tr>
+      <tr><td><b>Chain-of-thought (CoT)</b></td><td>Levar o modelo a escrever o raciocínio passo a passo antes da resposta</td></tr>
+      <tr><td><b>Zero-shot CoT</b></td><td>CoT sem exemplos: acrescentar “Let&#x27;s think step by step”</td></tr>
+      <tr><td><b>Role-specific prompting</b></td><td>Atribuir um papel ao LLM</td></tr>
+      <tr><td><b>User-context prompting</b></td><td>Juntar à prompt informação sobre o utilizador</td></tr>
+      <tr><td><b>Context window</b></td><td>Número máximo de tokens que o modelo consegue ler de uma vez</td></tr>
+      <tr><td><b>RAG</b></td><td>Retrieval-Augmented Generation: procurar os documentos relevantes e gerar a resposta com eles</td></tr>
+      <tr><td><b>Retrieval</b></td><td>A parte do RAG que procura os chunks relevantes para a pergunta</td></tr>
+      <tr><td><b>Generation</b></td><td>A parte do RAG que gera a resposta: prompt engineering + LLM</td></tr>
+      <tr><td><b>Index (índice)</b></td><td>Estrutura de dados onde os chunks ficam guardados de forma fácil de pesquisar</td></tr>
+      <tr><td><b>Document parsing</b></td><td>Extrair o texto e a estrutura de um documento (PDF, imagem, HTML)</td></tr>
+      <tr><td><b>Layout detection</b></td><td>Detetar onde estão os títulos, o texto e as figuras numa página</td></tr>
+      <tr><td><b>OCR</b></td><td>Optical Character Recognition: converter a imagem de um texto em texto</td></tr>
+      <tr><td><b>Chunk</b></td><td>Pedaço de um documento. É a unidade que a pesquisa devolve</td></tr>
+      <tr><td><b>Chunk overlap</b></td><td>Parte do fim de um chunk que se repete no início do seguinte</td></tr>
+      <tr><td><b>Inverted index</b></td><td>Índice por palavras: para cada termo, a lista dos documentos que o contêm</td></tr>
+      <tr><td><b>Embedding model</b></td><td>Modelo que converte um texto (ou imagem) num vector que representa o seu significado</td></tr>
+      <tr><td><b>Embedding space</b></td><td>O espaço onde vivem esses vectores. Significados parecidos ficam perto</td></tr>
+      <tr><td><b>Cosine similarity</b></td><td>Medida de proximidade entre dois vectores: perto de 1 = mesmo sentido</td></tr>
+      <tr><td><b>CLIP</b></td><td>Modelo da OpenAI com image encoder e text encoder no mesmo espaço</td></tr>
+      <tr><td><b>Image captioning</b></td><td>Modelo que descreve uma imagem em texto</td></tr>
+      <tr><td><b>Nearest neighbor search</b></td><td>Encontrar os vectores mais próximos do vector da pergunta</td></tr>
+      <tr><td><b>Top k</b></td><td>Os k resultados mais próximos. k é o número de chunks que vão para a prompt</td></tr>
+      <tr><td><b>ANN</b></td><td>Approximate nearest neighbor: pesquisa aproximada, mais rápida e um pouco menos exata</td></tr>
+      <tr><td><b>Cluster / centro</b></td><td>Grupo de vectores próximos, e o ponto que o representa</td></tr>
+      <tr><td><b>nprobe</b></td><td>No Faiss, quantos clusters são visitados em cada pesquisa</td></tr>
+      <tr><td><b>LSH</b></td><td>Locality sensitive hashing: hash em que vectores parecidos caem no mesmo bucket</td></tr>
+      <tr><td><b>Graph-based (HNSW)</b></td><td>ANN que percorre um grafo de vizinhos até chegar perto da pergunta</td></tr>
+      <tr><td><b>RAFT</b></td><td>Retrieval Augmented Fine-Tuning: fine-tuning com documentos certos e irrelevantes na prompt</td></tr>
+      <tr><td><b>Golden document</b></td><td>O documento que contém a resposta certa a uma pergunta</td></tr>
+      <tr><td><b>Distractor</b></td><td>Documento irrelevante posto de propósito na prompt de treino do RAFT</td></tr>
+      <tr><td><b>Context relevance</b></td><td>Se o Retrieval trouxe os documentos relevantes para a pergunta</td></tr>
+      <tr><td><b>Faithfulness</b></td><td>Se a resposta está alinhada com o contexto recuperado (não alucinou)</td></tr>
+      <tr><td><b>Answer relevance / correctness</b></td><td>Se a resposta está correta e responde à pergunta</td></tr>
+      <tr><td><b>Hit rate</b></td><td>Fração das perguntas em que o chunk certo aparece nos k devolvidos</td></tr>
+      <tr><td><b>MRR</b></td><td>Mean reciprocal rank: média de 1 / posição do primeiro chunk certo</td></tr>
+      <tr><td><b>NDCG</b></td><td>Métrica de ranking que premeia os resultados relevantes no topo</td></tr>
+      <tr><td><b>Precision@k</b></td><td>Fração dos k resultados devolvidos que são relevantes</td></tr>
+      <tr><td><b>BLEU / ROUGE / METEOR</b></td><td>Métricas que comparam o texto gerado com um texto de referência, por palavras em comum</td></tr>
+      <tr><td><b>Ollama</b></td><td>Programa que corre LLMs abertos na tua própria máquina</td></tr>
+      <tr><td><b>Guardrails</b></td><td>Verificações de segurança à entrada (pergunta) e à saída (resposta)</td></tr>
+      <tr><td><b>Query expansion</b></td><td>Reescrever a pergunta antes da pesquisa para encontrar melhores chunks</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<section id="recursos">
+  <h2><span class="n">14</span>Recursos</h2>
+  <div class="links">
+    <a href="https://arxiv.org/pdf/1902.00751"><b>Adapters</b><span>Parameter-Efficient Transfer Learning for NLP (2019)</span></a>
+    <a href="https://arxiv.org/pdf/2106.09685"><b>LoRA</b><span>Low-Rank Adaptation of Large Language Models (2021)</span></a>
+    <a href="https://github.com/huggingface/peft"><b>Hugging Face PEFT</b><span>Biblioteca com LoRA, adapters e outras técnicas</span></a>
+    <a href="https://arxiv.org/pdf/2201.11903"><b>Chain-of-Thought</b><span>Wei et al. (2022)</span></a>
+    <a href="https://arxiv.org/pdf/2205.11916"><b>Zero-shot CoT</b><span>Large Language Models are Zero-Shot Reasoners (2022)</span></a>
+    <a href="https://www.promptingguide.ai/"><b>Prompting Guide</b><span>Exemplos de cada técnica de prompt engineering</span></a>
+    <a href="https://github.com/ispras/dedoc"><b>dedoc</b><span>Document parsing para vários formatos</span></a>
+    <a href="https://dedoc.readthedocs.io/en/latest/getting_started/usage.html"><b>dedoc: como usar</b><span>Tutorial de utilização como biblioteca Python</span></a>
+    <a href="https://github.com/Layout-Parser/layout-parser"><b>Layout Parser</b><span>Deteção de layout com deep learning e OCR</span></a>
+    <a href="https://reference.langchain.com/python/langchain-text-splitters"><b>LangChain text splitters</b><span>Chunking por tamanho, por Markdown, por HTML</span></a>
+    <a href="https://docs.langchain.com/oss/python/integrations/splitters/recursive_text_splitter"><b>RecursiveCharacterTextSplitter</b><span>O splitter recomendado para texto genérico</span></a>
+    <a href="https://docs.langchain.com/oss/python/integrations/embeddings/sentence_transformers"><b>HuggingFaceEmbeddings</b><span>Embedding models locais, sem chave de API</span></a>
+    <a href="https://docs.langchain.com/oss/python/integrations/chat/ollama"><b>ChatOllama</b><span>LLMs locais com o Ollama, a partir do LangChain</span></a>
+    <a href="https://arxiv.org/pdf/1301.3781"><b>Word2Vec</b><span>Efficient Estimation of Word Representations in Vector Space (2013)</span></a>
+    <a href="https://developers.openai.com/api/docs/guides/embeddings"><b>OpenAI embeddings</b><span>Guia dos embedding models da OpenAI</span></a>
+    <a href="https://arxiv.org/abs/2103.00020"><b>CLIP (paper)</b><span>Image encoder e text encoder treinados em conjunto (2021)</span></a>
+    <a href="https://github.com/openai/CLIP"><b>CLIP (código)</b><span>Repositório da OpenAI, com o exemplo de utilização</span></a>
+    <a href="https://github.com/facebookresearch/faiss"><b>Faiss</b><span>Pesquisa de vizinhos mais próximos, exata e aproximada</span></a>
+    <a href="https://arxiv.org/pdf/2403.10131"><b>RAFT</b><span>Adapting Language Model to Domain Specific RAG (2024)</span></a>
+  </div>
+  <footer>Módulo 2 do curso AI Engineer · cheatsheet construído a partir das notas do curso. Continua o cheatsheet do Módulo 1.</footer>
+</section>
+</main>
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('button.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var el = document.getElementById(btn.dataset.target);
+      var text = el.textContent;
+      function selectIt() {
+        var r = document.createRange(); r.selectNodeContents(el);
+        var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        btn.textContent = 'Selecionado: Ctrl+C';
+      }
+      var done = function () { btn.textContent = 'Copiado'; btn.classList.add('done'); setTimeout(function () { btn.textContent = 'Copiar'; btn.classList.remove('done'); }, 1600); };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, selectIt);
+        else selectIt();
+      } catch (e) { selectIt(); }
+    });
+  });
+  document.getElementById('gq').addEventListener('input', function (e) {
+    var q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll('#gloss tbody tr').forEach(function (tr) {
+      tr.style.display = !q || tr.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+    });
+  });
+})();
+</script>
+</body>
+</html>

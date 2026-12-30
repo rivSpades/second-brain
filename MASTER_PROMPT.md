@@ -9,7 +9,7 @@
 > arquitetura; `log.md` é só histórico de eventos. Este ficheiro é o
 > retrato atual.
 
-Última sincronização: 2026-07-20.
+Última sincronização: 2026-12-30.
 
 ## 0 · Princípio
 
@@ -70,7 +70,7 @@ brain/
 ├── index.md          # routing — lido sempre que STATUS=ON
 ├── log.md            # histórico append-only, nunca reescrever linhas antigas
 ├── org-context.md     # contexto remoto da organização (§6) — carregado sempre
-├── context/           # regras cross-tool por stack/tópico (§7, §9) — org-skill-sync.md, react-frontend.md
+├── context/           # regras cross-tool por stack/tópico (§7, §9) — org-skill-sync.md, react-frontend.md, llm-adaptation.md
 ├── raw/              # fontes imutáveis, nunca editadas depois de gravadas
 ├── wiki/              # sínteses derivadas de raw/, uma entrada por tópico
 ├── scripts/           # automações cross-tool, incluindo o bridge do OpenCode
@@ -122,7 +122,10 @@ Claude Code especificamente, não do brain):
 Skills pessoais activas: `brain-toggle` (ver §8), `pen-create-design`,
 `pen-update-design`, `pen` (migração `.pen` ↔ código, par das duas anteriores),
 `marketing-review` (audita SEO/GEO de qualquer projecto contra
-`raw/checklist-seo/` e propõe plano faseado — revisão, não implementação).
+`raw/checklist-seo/` e propõe plano faseado — revisão, não implementação),
+`pen-migrate-react` (migração completa de um ecrã do `.pen` para código),
+`ai_plan` (plano para adaptar um LLM ao ambiente actual, ver §9.1 — só planeia;
+stub em `~/.cursor/skills/ai_plan/` que aponta para o brain).
 Commits org: **`/commit-push`** (ver `org-context.md` → skill `commit-push`).
 
 **Skills de projecto não vivem no brain** (regra `AGENTS.md` § Contexto vs skills):
@@ -204,6 +207,18 @@ ponteiros (`~/AGENTS.md`, `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`):
 - **Espelho legado:** `~/Projects/React/p4l_platform/docs/GENERIC_CURSOR_AGENT_RULES.md` (aponta para o brain; não duplicar edições lá).
 
 Ao recriar numa máquina nova: garantir pasta `context/` com `react-frontend.md` e `LOADER.md` §7.
+
+### 9.1 · Contexto adaptação de LLMs (cross-tool)
+
+| Ficheiro | Função |
+|----------|--------|
+| `context/llm-adaptation.md` | Regras: escolher a técnica, avaliação, segurança |
+| `context/llm-adaptation-detail.md` | Overflow: opções por etapa, métricas, diagnóstico |
+| `LOADER.md` §10 | Carrega as regras em tarefas de adaptar um LLM a um domínio |
+| `skills/ai_plan/` | `/ai_plan <descrição>`: aplica as regras ao ambiente actual e escreve um plano |
+
+Fonte: `raw/llm-adaptation/` (cheatsheet do curso). Os ficheiros de contexto
+funcionam sem a abrir.
 
 ## 10 · OpenCode
 
