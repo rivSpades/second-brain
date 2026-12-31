@@ -9,6 +9,9 @@ comportamento de uma empresa, produto ou ambiente concreto.
 - **Detalhe por etapa:** `context/llm-adaptation-detail.md`.
 - **Fonte:** `raw/llm-adaptation/cheatsheet-modulo-2.html` (Módulo 2 do curso AI
   Engineer). Abrir só se for preciso confirmar algo; estes dois ficheiros bastam.
+- **Se o sistema também consultar outros sistemas ou executar acções:**
+  `context/llm-agents.md`.
+- **Se falhar em problemas com muitos passos ou condições:** `context/llm-reasoning.md`.
 - **Para gerar um plano:** skill `ai_plan` (`skills/ai_plan/SKILL.md`).
 
 **O que interessa é a lógica, não o código.** Bibliotecas e valores são exemplos;
@@ -25,6 +28,7 @@ Os pontos marcados com **[+]** não vêm do curso: são acrescentos deste brain.
 | **Conhecimento** que ele nunca viu | Política de reembolso, contactos, preços | Pôr na prompt: prompt engineering ou RAG |
 | **Comportamento**: estilo, formato, tom | Responder sempre no tom da marca | Prompt engineering; se não chegar, fine-tuning |
 | **Resistência a ruído** da pesquisa | Usa chunks irrelevantes que o RAG trouxe | Melhorar o Retrieval; depois RAFT |
+| **Dados vivos ou acções** **[+]** | Estado de uma encomenda, pedir um reembolso | Ferramentas: `context/llm-agents.md` |
 
 Muitos casos juntam conhecimento e comportamento. Tratar cada um em separado: as
 técnicas combinam-se.
@@ -47,7 +51,8 @@ contra as metas de avaliação.
 **Falta conhecimento:**
 
 1. **Prompt engineering**, se os documentos couberem folgadamente na context window e
-   o custo de os enviar em todos os pedidos for aceitável.
+   o custo de os enviar em todos os pedidos for aceitável. Fazer as contas ao volume real,
+   com e sem prompt caching; se ficarem próximas das do RAG, decidir pelos testes **[+]**.
 2. **RAG**, se não couberem, custarem demasiado por pedido ou forem muitos e mudarem com
    frequência.
 3. **RAFT**, se já há RAG, o Retrieval foi afinado, e o modelo continua a deixar-se
@@ -91,7 +96,8 @@ de revisão humana **[+]**.
 
 ## 4 · Avaliação — definir antes de construir **[+]**
 
-Juntar perguntas reais com a resposta esperada e o documento que a contém. Sem este
+Juntar perguntas reais (anonimizadas, fora de produção) com a resposta esperada e o
+documento que a contém. Sem este
 conjunto não há forma de comparar técnicas nem de saber se uma mudança ajudou.
 
 | Medida | Pergunta | Como medir |
@@ -130,6 +136,9 @@ O curso cobre guardrails à entrada e à saída. Num ambiente de empresa, juntar
 - **Prompt injection:** documentos e perguntas são dados não confiáveis. O texto
   recuperado nunca dá ordens ao modelo, e acções com efeitos exigem controlo fora
   dele.
+- **Áreas de alto risco** (saúde, crédito, emprego, justiça, segurança): antes de escolher a
+  técnica, verificar a regulação do sector e o AI Act, definir quem responde por um erro e
+  mostrar sempre a fonte original.
 - **PII:** saber que dados saem para terceiros (LLM, embeddings, OCR), com que
   retenção e em que região. Não registar PII em claro nos logs.
 - **Treino:** não treinar com dados pessoais ou segredos. Ficam nos weights e não

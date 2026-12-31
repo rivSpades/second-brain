@@ -9,7 +9,7 @@
 > arquitetura; `log.md` é só histórico de eventos. Este ficheiro é o
 > retrato atual.
 
-Última sincronização: 2026-12-30.
+Última sincronização: 2026-12-31.
 
 ## 0 · Princípio
 
@@ -70,7 +70,7 @@ brain/
 ├── index.md          # routing — lido sempre que STATUS=ON
 ├── log.md            # histórico append-only, nunca reescrever linhas antigas
 ├── org-context.md     # contexto remoto da organização (§6) — carregado sempre
-├── context/           # regras cross-tool por stack/tópico (§7, §9) — org-skill-sync.md, react-frontend.md, llm-adaptation.md
+├── context/           # regras cross-tool por stack/tópico (§7, §9) — org-skill-sync.md, react-frontend.md, llm-adaptation.md, llm-agents.md, llm-reasoning.md, media-generation.md
 ├── raw/              # fontes imutáveis, nunca editadas depois de gravadas
 ├── wiki/              # sínteses derivadas de raw/, uma entrada por tópico
 ├── scripts/           # automações cross-tool, incluindo o bridge do OpenCode
@@ -124,7 +124,7 @@ Skills pessoais activas: `brain-toggle` (ver §8), `pen-create-design`,
 `marketing-review` (audita SEO/GEO de qualquer projecto contra
 `raw/checklist-seo/` e propõe plano faseado — revisão, não implementação),
 `pen-migrate-react` (migração completa de um ecrã do `.pen` para código),
-`ai_plan` (plano para adaptar um LLM ao ambiente actual, ver §9.1 — só planeia;
+`ai_plan` (plano para adaptar um LLM ou construir um agente, ver §9.1 a §9.4 — só planeia;
 stub em `~/.cursor/skills/ai_plan/` que aponta para o brain).
 Commits org: **`/commit-push`** (ver `org-context.md` → skill `commit-push`).
 
@@ -219,6 +219,37 @@ Ao recriar numa máquina nova: garantir pasta `context/` com `react-frontend.md`
 
 Fonte: `raw/llm-adaptation/` (cheatsheet do curso). Os ficheiros de contexto
 funcionam sem a abrir.
+
+### 9.2 · Contexto agentes e sistemas agênticos (cross-tool)
+
+| Ficheiro | Função |
+|----------|--------|
+| `context/llm-agents.md` | Regras: escolher o nível de autonomia, limites, avaliação, produção |
+| `context/llm-agents-detail.md` | Overflow: padrões de workflow, MCP, agentes, multi-agent, diagnóstico |
+| `LOADER.md` §11 | Carrega as regras ao construir sistemas com ferramentas, workflows ou agentes |
+| `skills/ai_plan/` | Usa §9.1 (o que o modelo sabe), §9.2 (o que o sistema faz), §9.3 (quanto pensa) e, se o resultado for imagem ou vídeo, §9.4; modelo do plano e lista de revisão em `plan-template.md` |
+
+Fonte: `raw/llm-agents/` (cheatsheet do Módulo 3).
+
+### 9.3 · Contexto raciocínio de LLMs (cross-tool)
+
+| Ficheiro | Função |
+|----------|--------|
+| `context/llm-reasoning.md` | Regras: quanto pensar em cada passo, como verificar, avaliação |
+| `context/llm-reasoning-detail.md` | Overflow: métodos, contas, deep research, diagnóstico |
+| `LOADER.md` §12 | Carrega as regras ao escolher ou afinar o raciocínio de um LLM num produto |
+
+Fonte: `raw/llm-reasoning/` (cheatsheet do Módulo 4).
+
+### 9.4 · Contexto geração de imagem e vídeo (cross-tool)
+
+| Ficheiro | Função |
+|----------|--------|
+| `context/media-generation.md` | Regras: quando gerar, escada, API ou modelo aberto, filtros, direitos, avaliação |
+| `context/media-generation-detail.md` | Overflow: pedidos, parâmetros, famílias, vídeo, métricas, diagnóstico |
+| `LOADER.md` §13 | Carrega as regras quando um produto gera ou edita imagem ou vídeo com IA |
+
+Fonte: `raw/media-generation/` (cheatsheet do Módulo 5).
 
 ## 10 · OpenCode
 

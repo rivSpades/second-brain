@@ -14,7 +14,7 @@ pergunta).
 |---|---|---|
 | Zero-shot | Só instrução e formato de saída | Ponto de partida |
 | Few-shot | Exemplos do output pretendido | Formato ou estilo que a instrução não fixa |
-| Chain-of-thought | Raciocínio escrito antes da resposta | Contas e vários passos. Redundante em modelos de raciocínio; pouco útil em modelos pequenos |
+| Chain-of-thought | Raciocínio escrito antes da resposta | Contas e vários passos. Redundante em modelos de raciocínio (`llm-reasoning.md` §4); pouco útil em modelos pequenos |
 | Role-specific | Atribui um papel | Tom, vocabulário, nível de detalhe |
 | User-context | Língua, local, data, plano do utilizador | Respostas personalizadas. O modelo não sabe a data actual |
 | Algorithmic optimization | Procura a melhor prompt por algoritmo | Já existe um conjunto de testes |

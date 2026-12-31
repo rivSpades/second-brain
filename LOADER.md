@@ -51,3 +51,19 @@ Ignora completamente o resto deste ficheiro. Não leias nada em `~/brain` durant
     implementar. Não se aplica a usar um LLM só como ferramenta de trabalho.
     Precedência: regras do projecto > `context/llm-adaptation.md`. Para um plano
     completo: skill `ai_plan`.
+11. **Agentes e workflows com LLM (qualquer LLM):** se a tarefa for construir um
+    sistema em que um LLM usa ferramentas, segue vários passos ou executa acções
+    (tool calling, MCP, workflow, agente, multi-agent), lê
+    `~/brain/context/llm-agents.md` **antes** de propor ou implementar. Não se
+    aplica a usar agentes só como ferramenta de trabalho. Complementa o §10;
+    mesma precedência e mesma skill (`ai_plan`).
+12. **Raciocínio e verificação de respostas de LLM (qualquer LLM):** se a tarefa
+    for escolher ou afinar quanto um LLM pensa num produto (reasoning models,
+    esforço, várias tentativas, revisão com crítica, deep research), lê
+    `~/brain/context/llm-reasoning.md` **antes** de propor ou implementar.
+    Complementa os §10 e §11; mesma precedência e mesma skill (`ai_plan`).
+13. **Gerar imagem ou vídeo com IA (qualquer LLM):** se um produto ou processo
+    tiver de gerar ou editar imagem ou vídeo com IA, lê
+    `~/brain/context/media-generation.md` **antes** de propor ou implementar.
+    Não se aplica a UI, SVG ou gráficos feitos por código. Mesma precedência
+    e mesma skill (`ai_plan`).
